@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Eps 02. Lari dari Lelah — Kasus #14 (9:16 Motion Graphic)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --panel: #111827;
+      --border: #1F2937;
+      --gold: #F6C21B;
+      --red: #E5393A;
+      --green: #3DB56B;
+      --purple: #A259FF;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172033 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 12px;
+      overflow-x: hidden;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 76vh;
+      width: auto;
+      max-width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(246, 194, 27, 0.28);
+      background: #1B120C;
+    }
+
+    canvas#reelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Recording Pill Indicator */
+    .rec-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(229, 57, 58, 0.6);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .rec-badge.active {
+      display: flex;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    /* Controls Dock */
+    .controls-dock {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="range"]#scrubber {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 6px;
+      border-radius: 4px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button, .file-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active, .file-btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #111827;
+    }
+
+    .btn-secondary {
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+    }
+
+    .btn-download {
+      background: var(--green);
+      color: #FFFFFF;
+      box-shadow: 0 0 20px rgba(61, 181, 107, 0.45);
+      animation: popGlow 0.5s ease;
+    }
+
+    @keyframes popGlow {
+      0% { transform: scale(0.85); }
+      70% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .shots-strip {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .shots-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .shot-pill {
+      padding: 4px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      border-radius: 6px;
+      background: #0F172A;
+      color: var(--muted);
+      border: 1px solid #1E293B;
+      flex-shrink: 0;
+    }
+
+    .shot-pill.active {
+      background: rgba(246, 194, 27, 0.18);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .status-note strong {
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage-wrapper">
+    <div class="canvas-frame">
+      <canvas id="reelCanvas" width="1080" height="1920"></canvas>
+      <div id="recBadge" class="rec-badge">
+        <span class="rec-dot"></span>
+        <span id="recText">REC 1080×1920</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-dock">
+    <div class="progress-row">
+      <span id="shotTag" style="color:#F6C21B;font-weight:800;">S01</span>
+      <input type="range" id="scrubber" min="0" max="83" step="0.05" value="0" />
+      <span id="timeLabel">00.0s / 83.0s</span>
+    </div>
+
+    <div class="shots-strip" id="shotsStrip"></div>
+
+    <div class="btn-row">
+      <button id="btnRecordPlay" class="btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>
+        Putar &amp; Rekam Otomatis (83 dtk)
+      </button>
+
+      <button id="btnPause" class="btn-secondary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        Jeda
+      </button>
+
+      <button id="btnSpeed" class="btn-secondary">1x</button>
+
+      <label class="file-btn btn-secondary" title="Opsional: pasang file QR PNG asli untuk S11">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+        QR PNG
+        <input type="file" id="qrInput" accept="image/*" hidden />
+      </label>
+
+      <button id="btnDownload" class="btn-download" style="display:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Video
+      </button>
+    </div>
+
+    <div id="statusNote" class="status-note">
+      Siap dirender. Klik <strong>Putar &amp; Rekam Otomatis</strong> untuk merekam 0–83 dtk dan memunculkan tombol <strong>Download Video</strong>.
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('reelCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1920;
+      const TOTAL_DURATION = 83.0;
+
+      // Shot timeline definition exact to storyboard PDF
+      const SHOTS = [
+        { id: 'S01', start: 0,  end: 6,  title: 'Hook Papan Kasus', sub: ['14 HARI LARI BERTURUT-TURUT', 'KAKINYA NGGAK PEGAL • TEBAK RAHASIANYA!'] },
+        { id: 'S02', start: 6,  end: 14, title: 'Tebakan 1: Pemanasan', sub: ['TEBAKAN PERTAMA: PEMANASAN', 'SUDAH 15 MENIT, TETAP PEGAL'] },
+        { id: 'S03', start: 14, end: 22, title: 'Tebakan 2: Sepatu', sub: ['TEBAKAN KEDUA: SEPATU BAGUS', 'SEPATU MAHAL, TETAP JEBOL'] },
+        { id: 'S04', start: 22, end: 30, title: 'Pelari 3 (Si Tenang)', sub: ['DUA TEBAKAN GUGUR • TEBAKAN KETIGA: PUNYAMU', 'PELARI KETIGA, HARI KE-14 • TIDAK PEGAL'] },
+        { id: 'S05', start: 30, end: 38, title: 'Rekaman CCTV', sub: ['ANEH • CCTV TIDAK PERNAH MEREKAMNYA', 'DIA TIDAK PERNAH LARI DI SINI'] },
+        { id: 'S06', start: 38, end: 47, title: 'Empat Bukti Tas', sub: ['DI TASNYA ADA EMPAT BENDA:', 'JAM, MIKROFON, CATATAN MENTOR, PIALA'] },
+        { id: 'S07', start: 47, end: 54, title: 'Jembatan Twist', sub: ['"KAMU LATIHAN DI MANA?"', '"BOLEH LIHAT?"'] },
+        { id: 'S08', start: 54, end: 62, title: 'Twist Mockup Qara\'a', sub: ['TWIST: MARATON BELAJAR NGAJI QARA\'A', '14 HARI, MULAI DARI HP KAMU'] },
+        { id: 'S09', start: 62, end: 69, title: 'Bedah 4 Fitur', sub: ['JAM: MISI HARIAN • MIKROFON: MURAJAAH AI', 'FEEDBACK USTADZ • LEADERBOARD'] },
+        { id: 'S10', start: 69, end: 75, title: 'Refleksi Hangat', sub: ['ADA LELAH DI KAKI • ADA LELAH DI HATI', 'YANG INI UNTUK YANG KEDUA'] },
+        { id: 'S11', start: 75, end: 83, title: 'Hadiah & QR Daftar', sub: ['HADIAH Rp2 JUTA • DAFTAR SAMPAI 30 NOVEMBER', 'CUKUP LANGGANAN QARA\'A PRO • SCAN QR INI'] }
+      ];
+
+      // Color Tokens (Strict Visual Bible)
+      const PALETTE = {
+        yellow: '#F6C21B',
+        red: '#E5393A',
+        green: '#3DB56B',
+        purple: '#A259FF',
+        tealDark: '#08303F',
+        cork: '#C18653',
+        corkDark: '#9A6336',
+        wood: '#5E381E',
+        cream: '#F5E7CE',
+        navy: '#0F172A',
+        white: '#FFFFFF'
+      };
+
+      // Playback & Recorder State
+      let currentTime = 0;
+      let isPlaying = false;
+      let playbackRate = 1;
+      let lastTimestamp = null;
+      let customQrImage = null;
+
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isRecording = false;
+      let recordedBlobUrl = null;
+      let recordedExt = 'webm';
+
+      // UI Elements
+      const scrubber = document.getElementById('scrubber');
+      const timeLabel = document.getElementById('timeLabel');
+      const shotTag = document.getElementById('shotTag');
+      const shotsStrip = document.getElementById('shotsStrip');
+      const btnRecordPlay = document.getElementById('btnRecordPlay');
+      const btnPause = document.getElementById('btnPause');
+      const btnSpeed = document.getElementById('btnSpeed');
+      const btnDownload = document.getElementById('btnDownload');
+      const recBadge = document.getElementById('recBadge');
+      const recText = document.getElementById('recText');
+      const statusNote = document.getElementById('statusNote');
+      const qrInput = document.getElementById('qrInput');
+
+      // Populate Shot Jumper Pills
+      SHOTS.forEach((s) => {
+        const pill = document.createElement('button');
+        pill.className = 'shot-pill';
+        pill.textContent = s.id;
+        pill.dataset.id = s.id;
+        pill.onclick = () => {
+          stopRecordingIfActive(false);
+          currentTime = s.start + 0.01;
+          updateUI();
+          renderScene(currentTime);
+        };
+        shotsStrip.appendChild(pill);
+      });
+
+      // Optional Custom QR PNG Upload
+      qrInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          customQrImage = img;
+          statusNote.innerHTML = '<strong>QR PNG kustom terpasang!</strong> Siap direkam di S11 (detik 75–83).';
+          renderScene(currentTime);
+        };
+        img.src = URL.createObjectURL(file);
+      });
+
+      // Easing & Math Helpers
+      const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+      const easeInOutCubic = (t) => {
+        t = clamp(t);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      };
+      // 3-frame pop-in overshoot (at 30fps, 3 frames = 0.1s)
+      function popOvershoot(localT, startT, dur = 0.28) {
+        const p = clamp((localT - startT) / dur);
+        if (p <= 0) return 0;
+        if (p >= 1) return 1;
+        const c1 = 2.2;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+      }
+
+      // Pre-generate deterministic cork texture speckles
+      const corkDots = [];
+      for (let i = 0; i < 420; i++) {
+        corkDots.push({
+          x: (Math.sin(i * 78.233) * 0.5 + 0.5) * W,
+          y: (Math.sin(i * 45.164) * 0.5 + 0.5) * H,
+          r: 2 + (i % 4),
+          dark: i % 2 === 0
+        });
+      }
+
+      // Drawing Primitives
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawShadowBox(x, y, w, h, r, fill, stroke = null, lw = 0, shadowBlur = 24, shadowY = 12) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = shadowBlur;
+        ctx.shadowOffsetY = shadowY;
+        roundRect(x, y, w, h, r);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.restore();
+        if (stroke && lw > 0) {
+          ctx.save();
+          roundRect(x, y, w, h, r);
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawCorkBoard(blurAmount = 0) {
+        ctx.save();
+        // Outer dark room backdrop
+        ctx.fillStyle = '#2B1B10';
+        ctx.fillRect(0, 0, W, H);
+
+        // Wooden frame
+        const pad = 28;
+        roundRect(pad, pad + 60, W - pad * 2, H - pad * 2 - 120, 26);
+        ctx.fillStyle = PALETTE.wood;
+        ctx.fill();
+
+        // Cork interior
+        const inner = 54;
+        roundRect(inner, inner + 60, W - inner * 2, H - inner * 2 - 120, 14);
+        ctx.fillStyle = PALETTE.cork;
+        ctx.fill();
+
+        // Cork speckles
+        ctx.save();
+        roundRect(inner, inner + 60, W - inner * 2, H - inner * 2 - 120, 14);
+        ctx.clip();
+        for (const d of corkDots) {
+          ctx.fillStyle = d.dark ? 'rgba(94, 56, 30, 0.16)' : 'rgba(255, 232, 200, 0.14)';
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Subtle vignette
+        const grad = ctx.createRadialGradient(W / 2, H / 2, 220, W / 2, H / 2, 1050);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(28, 15, 7, 0.45)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+
+        if (blurAmount > 0) {
+          ctx.fillStyle = `rgba(34, 21, 12, ${blurAmount})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.restore();
+      }
+
+      function drawStickyNote(x, y, w, h, rotDeg, lines, bg = PALETTE.yellow, textColor = '#1E1B18', scale = 1) {
+        if (scale <= 0.01) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((rotDeg * Math.PI) / 180);
+        ctx.scale(scale, scale);
+
+        // Paper shadow
+        ctx.shadowColor = 'rgba(0,0,0,0.32)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 10;
+        ctx.fillStyle = bg;
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+
+        // Folded top strip
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = 'rgba(0,0,0,0.08)';
+        ctx.fillRect(-w / 2, -h / 2, w, 24);
+
+        // Red pushpin
+        ctx.fillStyle = PALETTE.red;
+        ctx.beginPath();
+        ctx.arc(0, -h / 2 + 12, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FF8A8A';
+        ctx.beginPath();
+        ctx.arc(-3, -h / 2 + 9, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Text lines
+        if (lines && lines.length) {
+          ctx.fillStyle = textColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const fontSize = lines.length > 1 ? 30 : 34;
+          ctx.font = `900 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+          const lineH = fontSize * 1.24;
+          const startY = -((lines.length - 1) * lineH) / 2 + 10;
+          lines.forEach((ln, idx) => {
+            ctx.fillText(ln, 0, startY + idx * lineH);
+          });
+        }
+        ctx.restore();
+      }
+
+      function drawPolaroid(x, y, w, h, rotDeg, label, iconDrawer, scale = 1, borderColor = '#FFFFFF') {
+        if (scale <= 0.01) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((rotDeg * Math.PI) / 180);
+        ctx.scale(scale, scale);
+
+        drawShadowBox(-w / 2, -h / 2, w, h, 10, borderColor, null, 0, 22, 12);
+
+        // Inner photo box
+        const pad = 16;
+        const photoH = h - 76;
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(-w / 2 + pad, -h / 2 + pad, w - pad * 2, photoH);
+
+        if (iconDrawer) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(-w / 2 + pad, -h / 2 + pad, w - pad * 2, photoH);
+          ctx.clip();
+          iconDrawer(0, -h / 2 + pad + photoH / 2, w - pad * 2, photoH);
+          ctx.restore();
+        }
+
+        // Pushpin
+        ctx.fillStyle = PALETTE.red;
+        ctx.beginPath();
+        ctx.arc(0, -h / 2 + 8, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bottom caption
+        if (label) {
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '800 24px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, 0, h / 2 - 30);
+        }
+        ctx.restore();
+      }
+
+      function drawRedString(x1, y1, x2, y2, progress = 1, swayPhase = 0) {
+        if (progress <= 0) return;
+        ctx.save();
+        const curX = lerp(x1, x2, clamp(progress));
+        const curY = lerp(y1, y2, clamp(progress));
+        const midX = (x1 + curX) / 2;
+        const midY = (y1 + curY) / 2 + 28 + Math.sin(swayPhase) * 6;
+
+        ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1 + 6);
+        ctx.quadraticCurveTo(midX, midY + 6, curX, curY + 6);
+        ctx.stroke();
+
+        ctx.strokeStyle = PALETTE.red;
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(midX, midY, curX, curY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawStamp(x, y, text, color, rotDeg = -11, scale = 1) {
+        if (scale <= 0.01) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((rotDeg * Math.PI) / 180);
+        ctx.scale(scale, scale);
+
+        ctx.font = '900 54px "Plus Jakarta Sans", sans-serif';
+        const metrics = ctx.measureText(text);
+        const bw = metrics.width + 64;
+        const bh = 92;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        roundRect(-bw / 2, -bh / 2, bw, bh, 14);
+        ctx.fill();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 8;
+        roundRect(-bw / 2, -bh / 2, bw, bh, 14);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 0, 2);
+        ctx.restore();
+      }
+
+      function drawTagPill(x, y, text, bg, fg = '#FFFFFF', fontSize = 32, scale = 1) {
+        if (scale <= 0.01) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.font = `900 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+        const w = ctx.measureText(text).width + 58;
+        const h = fontSize + 34;
+        drawShadowBox(-w / 2, -h / 2, w, h, h / 2, bg, 'rgba(255,255,255,0.2)', 2, 16, 8);
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 0, 1);
+        ctx.restore();
+      }
+
+      // Chibi Character: Detektif Cilik (10yo, two pigtails, cream trench coat, detective hat, magnifying glass)
+      function drawDetective(x, y, scale = 1, opts = {}) {
+        const {
+          raiseGlass = 0,
+          headTilt = 0,
+          thumbsUp = false,
+          wave = false,
+          wideEyes = false
+        } = opts;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        // Soft oval ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(0, 195, 95, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Legs & brown boots
+        ctx.fillStyle = '#3B281E';
+        roundRect(-36, 130, 26, 62, 12);
+        ctx.fill();
+        roundRect(10, 130, 26, 62, 12);
+        ctx.fill();
+
+        // Cream trench coat body
+        ctx.fillStyle = PALETTE.cream;
+        ctx.beginPath();
+        ctx.moveTo(-58, 35);
+        ctx.lineTo(58, 35);
+        ctx.lineTo(74, 150);
+        ctx.lineTo(-74, 150);
+        ctx.closePath();
+        ctx.fill();
+
+        // Coat lapel & buttons
+        ctx.strokeStyle = '#C9B28E';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 40);
+        ctx.lineTo(0, 148);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8C6D46';
+        [-18, 18].forEach((bx) => {
+          [75, 110].forEach((by) => {
+            ctx.beginPath();
+            ctx.arc(bx, by, 5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+
+        // Left arm (optional wave or thumbs up)
+        ctx.save();
+        ctx.translate(-58, 52);
+        if (wave) ctx.rotate(-0.6 + Math.sin(currentTime * 8) * 0.25);
+        if (thumbsUp) ctx.rotate(-0.45);
+        ctx.fillStyle = PALETTE.cream;
+        roundRect(-18, 0, 26, 66, 12);
+        ctx.fill();
+        // Hand
+        ctx.fillStyle = '#FCD5B5';
+        ctx.beginPath();
+        ctx.arc(-5, 68, 14, 0, Math.PI * 2);
+        ctx.fill();
+        if (thumbsUp) {
+          roundRect(-10, 44, 10, 20, 5);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Big Chibi Head (40% of body height)
+        ctx.save();
+        ctx.translate(0, -35);
+        ctx.rotate((headTilt * Math.PI) / 180);
+
+        // Two pigtails (kuncir dua)
+        ctx.fillStyle = '#2A1D17';
+        ctx.beginPath();
+        ctx.ellipse(-78, -8, 24, 42, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(78, -8, 24, 42, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        // Yellow hair ties
+        ctx.fillStyle = PALETTE.yellow;
+        ctx.beginPath();
+        ctx.arc(-64, -26, 9, 0, Math.PI * 2);
+        ctx.arc(64, -26, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Face circle
+        ctx.fillStyle = '#FCD5B5';
+        ctx.beginPath();
+        ctx.arc(0, 0, 68, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bangs
+        ctx.fillStyle = '#2A1D17';
+        ctx.beginPath();
+        ctx.arc(0, -10, 68, Math.PI, 0);
+        ctx.fill();
+
+        // Dot eyes & pink cheeks
+        ctx.fillStyle = '#1E1B18';
+        const eyeR = wideEyes ? 9 : 6.5;
+        ctx.beginPath();
+        ctx.arc(-24, 8, eyeR, 0, Math.PI * 2);
+        ctx.arc(24, 8, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(-36, 22, 12, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(36, 22, 12, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute smile
+        ctx.strokeStyle = '#7C2D12';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 22, 12, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        // Detective hat
+        ctx.fillStyle = '#D4B483';
+        ctx.beginPath();
+        ctx.ellipse(0, -54, 82, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -56, 52, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#8C6D46';
+        ctx.fillRect(-50, -62, 100, 10);
+
+        ctx.restore();
+
+        // Right arm holding golden magnifying glass
+        ctx.save();
+        const gx = lerp(65, 36, raiseGlass);
+        const gy = lerp(85, -24, raiseGlass);
+        ctx.translate(gx, gy);
+        ctx.rotate(lerp(0.3, -0.25, raiseGlass));
+
+        // Handle
+        ctx.fillStyle = '#78350F';
+        roundRect(-7, 25, 14, 52, 6);
+        ctx.fill();
+        // Golden rim
+        ctx.strokeStyle = PALETTE.yellow;
+        ctx.lineWidth = 10;
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Lens shine
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(-8, -8, 16, Math.PI, 1.45 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // Chibi Runner Character (Bib 07 Red, Bib 12 Green, Bib 21 Gray Hoodie Si Tenang)
+      function drawRunner(x, y, scale = 1, config = {}) {
+        const {
+          shirt = PALETTE.red,
+          bib = '07',
+          hoodie = false,
+          sitting = false,
+          wince = false,
+          calmSmile = false,
+          holdPhoneBack = false,
+          extendPhone = false,
+          holdBrokenShoe = false,
+          reclining = false
+        } = config;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(0, sitting || reclining ? 145 : 195, reclining ? 135 : 95, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (reclining) {
+          // Cushion under feet (S10)
+          drawShadowBox(45, 85, 95, 48, 18, PALETTE.yellow);
+          // Legs propped up
+          ctx.fillStyle = '#1E293B';
+          roundRect(-20, 80, 115, 28, 12);
+          ctx.fill();
+        } else if (sitting) {
+          // Sitting legs (S02)
+          ctx.fillStyle = '#1E293B';
+          roundRect(-65, 105, 85, 28, 12);
+          ctx.fill();
+          roundRect(10, 95, 32, 52, 12);
+          ctx.fill();
+        } else {
+          // Standing legs
+          ctx.fillStyle = '#1E293B';
+          roundRect(-34, 128, 26, 65, 12);
+          ctx.fill();
+          roundRect(8, 128, 26, 65, 12);
+          ctx.fill();
+        }
+
+        // Torso
+        const torsoY = sitting || reclining ? 25 : 32;
+        ctx.fillStyle = shirt;
+        roundRect(-55, torsoY, 110, 108, 24);
+        ctx.fill();
+
+        // Race Bib
+        ctx.fillStyle = '#FFFFFF';
+        roundRect(-34, torsoY + 24, 68, 46, 8);
+        ctx.fill();
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '900 28px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bib, 0, torsoY + 48);
+
+        // Head
+        const headY = torsoY - 62;
+        ctx.fillStyle = '#FCD5B5';
+        ctx.beginPath();
+        ctx.arc(0, headY, 64, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (hoodie) {
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.arc(0, headY, 66, 0.85 * Math.PI, 2.15 * Math.PI);
+          ctx.stroke();
+        }
+
+        // Hair
+        ctx.fillStyle = '#1E1B18';
+        ctx.beginPath();
+        ctx.arc(0, headY - 12, 62, Math.PI, 0);
+        ctx.fill();
+
+        // Eyes & Expression
+        if (wince) {
+          ctx.strokeStyle = '#1E1B18';
+          ctx.lineWidth = 5;
+          // > < eyes
+          ctx.beginPath();
+          ctx.moveTo(-32, headY); ctx.lineTo(-18, headY + 8); ctx.lineTo(-32, headY + 16);
+          ctx.moveTo(32, headY); ctx.lineTo(18, headY + 8); ctx.lineTo(32, headY + 16);
+          ctx.stroke();
+          // Wavy mouth
+          ctx.beginPath();
+          ctx.arc(0, headY + 34, 12, Math.PI, 0);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#1E1B18';
+          ctx.beginPath();
+          ctx.arc(-22, headY + 6, 6.5, 0, Math.PI * 2);
+          ctx.arc(22, headY + 6, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(244, 114, 182, 0.42)';
+          ctx.beginPath();
+          ctx.ellipse(-34, headY + 20, 11, 6, 0, 0, Math.PI * 2);
+          ctx.ellipse(34, headY + 20, 11, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#7C2D12';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(0, headY + 20, calmSmile ? 14 : 11, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        }
+
+        // Phone held with BACK facing viewer (Rule #5: never show screen before S08!)
+        if (holdPhoneBack) {
+          const px = extendPhone ? -78 : 0;
+          const py = extendPhone ? torsoY + 18 : torsoY + 38;
+          if (extendPhone) {
+            // Purple glow leaking from behind phone in S07
+            const glow = ctx.createRadialGradient(px, py, 10, px, py, 95);
+            glow.addColorStop(0, 'rgba(162, 89, 255, 0.78)');
+            glow.addColorStop(1, 'rgba(162, 89, 255, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(px, py, 95, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          drawShadowBox(px - 24, py - 42, 48, 84, 10, '#1E293B', '#475569', 3, 14, 6);
+          // Camera module on back of phone
+          ctx.fillStyle = '#0F172A';
+          roundRect(px - 18, py - 35, 18, 24, 5);
+          ctx.fill();
+          ctx.fillStyle = '#94A3B8';
+          ctx.beginPath();
+          ctx.arc(px - 9, py - 28, 3, 0, Math.PI * 2);
+          ctx.arc(px - 9, py - 18, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Broken running shoe with flapping sole (S03)
+        if (holdBrokenShoe) {
+          ctx.save();
+          ctx.translate(-78, torsoY + 12);
+          ctx.rotate(-0.3);
+          ctx.fillStyle = '#10B981';
+          roundRect(-36, -18, 72, 32, 12);
+          ctx.fill();
+          // Flapping sole
+          ctx.save();
+          ctx.translate(32, 14);
+          ctx.rotate(0.25 + Math.sin(currentTime * 9) * 0.18);
+          ctx.fillStyle = '#F8FAFC';
+          roundRect(-68, 0, 70, 10, 4);
+          ctx.fill();
+          ctx.restore();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Evidence Icons for S06 & S09
+      function drawEvidenceIcon(type, cx, cy, size = 1) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(size, size);
+
+        if (type === 'clock') {
+          ctx.fillStyle = PALETTE.yellow;
+          ctx.beginPath();
+          ctx.arc(0, 0, 46, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(0, 0, 36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0F172A';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(0, -22);
+          ctx.moveTo(0, 0); ctx.lineTo(18, 8);
+          ctx.stroke();
+        } else if (type === 'mic') {
+          ctx.fillStyle = '#38BDF8';
+          roundRect(-18, -42, 36, 56, 18);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, -4, 28, 0, Math.PI);
+          ctx.moveTo(0, 24); ctx.lineTo(0, 42);
+          ctx.moveTo(-18, 42); ctx.lineTo(18, 42);
+          ctx.stroke();
+        } else if (type === 'note') {
+          drawShadowBox(-34, -42, 68, 84, 8, '#FEF08A');
+          ctx.strokeStyle = '#0F172A';
+          ctx.lineWidth = 4;
+          [-20, -4, 12].forEach((ly) => {
+            ctx.beginPath();
+            ctx.moveTo(-20, ly);
+            ctx.lineTo(20, ly);
+            ctx.stroke();
+          });
+          // Checkmark
+          ctx.strokeStyle = PALETTE.green;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-10, 26); ctx.lineTo(-2, 34); ctx.lineTo(18, 18);
+          ctx.stroke();
+        } else if (type === 'trophy') {
+          ctx.fillStyle = PALETTE.yellow;
+          ctx.beginPath();
+          ctx.moveTo(-28, -36);
+          ctx.lineTo(28, -36);
+          ctx.lineTo(20, 8);
+          ctx.lineTo(-20, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillRect(-7, 8, 14, 22);
+          roundRect(-24, 28, 48, 14, 5);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Authentic Qara'a "Maraton Belajar Ngaji 14 Hari" Phone Mockup (S08 & S11)
+      function drawQaraaMockup(cx, cy, scale = 1, glowPulse = 0) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        const pw = 450;
+        const ph = 860;
+
+        // Purple outer aura
+        const aura = ctx.createRadialGradient(0, 0, 120, 0, 0, 460 + glowPulse * 30);
+        aura.addColorStop(0, 'rgba(162, 89, 255, 0.65)');
+        aura.addColorStop(1, 'rgba(162, 89, 255, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, 480, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Phone bezel
+        drawShadowBox(-pw / 2, -ph / 2, pw, ph, 46, '#0F172A', '#A259FF', 6, 36, 18);
+
+        // Inner screen clip (NO status bar, NO affiliate banner per PDF QC rules!)
+        const sx = -pw / 2 + 16;
+        const sy = -ph / 2 + 16;
+        const sw = pw - 32;
+        const sh = ph - 32;
+        ctx.save();
+        roundRect(sx, sy, sw, sh, 34);
+        ctx.clip();
+
+        // Dark teal page background (#08303F)
+        ctx.fillStyle = PALETTE.tealDark;
+        ctx.fillRect(sx, sy, sw, sh);
+
+        // Top Warm Hero Banner (Maraton Belajar Ngaji 14 Hari)
+        const heroGrad = ctx.createLinearGradient(sx, sy, sx + sw, sy + 275);
+        heroGrad.addColorStop(0, '#EA580C');
+        heroGrad.addColorStop(1, '#F59E0B');
+        ctx.fillStyle = heroGrad;
+        ctx.fillRect(sx, sy, sw, 275);
+
+        // Banner Headline
+        ctx.fillStyle = '#FEF08A';
+        ctx.font = '900 28px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Maraton', sx + 24, sy + 44);
+        ctx.fillText('Belajar Ngaji', sx + 24, sy + 76);
+        ctx.fillText('14 Hari', sx + 24, sy + 108);
+
+        // Red ribbon badge: SPESIAL HARI PAHLAWAN
+        ctx.fillStyle = '#DC2626';
+        roundRect(sx + 22, sy + 118, 195, 22, 5);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('SPESIAL HARI PAHLAWAN', sx + 30, sy + 133);
+
+        // Prize Pill: Rp 2.000.000
+        ctx.fillStyle = '#B91C1C';
+        roundRect(sx + 20, sy + 148, 210, 52, 12);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 30px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Rp 2.000.000', sx + 30, sy + 184);
+
+        // Tagline
+        ctx.fillStyle = '#1E1B18';
+        ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('"Belajar Ngaji, Mulai dari HP kamu"', sx + 24, sy + 218);
+
+        // Right White Schedule Card inside Banner
+        drawShadowBox(sx + 238, sy + 64, 166, 114, 10, '#FFFFFF', null, 0, 8, 4);
+        ctx.fillStyle = '#DC2626';
+        ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('PERIODE PENDAFTARAN:', sx + 246, sy + 84);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 10.5px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('6 Nov – 30 Nov 2026', sx + 246, sy + 100);
+        ctx.fillStyle = '#DC2626';
+        ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('PERIODE MARATON:', sx + 246, sy + 126);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 10.5px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('1 Des – 14 Des 2026', sx + 246, sy + 142);
+
+        // White Progress Card ("Segera dimulai")
+        drawShadowBox(sx + 20, sy + 232, sw - 40, 74, 14, '#FFFFFF', null, 0, 10, 5);
+        ctx.fillStyle = PALETTE.purple;
+        ctx.beginPath();
+        ctx.arc(sx + 56, sy + 262, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#E2E8F0';
+        roundRect(sx + 88, sy + 255, 260, 14, 7);
+        ctx.fill();
+        ctx.fillStyle = PALETTE.purple;
+        ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Segera dimulai', sx + 38, sy + 294);
+
+        // Purple Tabs Bar: Detail | Misi | Leaderboard
+        ctx.fillStyle = '#9353D3';
+        ctx.fillRect(sx, sy + 322, sw, 46);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Detail', sx + sw * 0.18, sy + 350);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillText('Misi', sx + sw * 0.50, sy + 350);
+        ctx.fillText('Leaderboard', sx + sw * 0.82, sy + 350);
+        // Active underline under Detail
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(sx + 14, sy + 364, sw * 0.30, 4);
+
+        // Info Callout Box
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        roundRect(sx + 18, sy + 384, sw - 36, 76, 12);
+        ctx.fill();
+        ctx.fillStyle = '#E2E8F0';
+        ctx.textAlign = 'left';
+        ctx.font = '600 12.5px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Pendaftaran Maraton bersifat gratis. Biaya', sx + 34, sy + 412);
+        ctx.fillText('digunakan untuk mengaktifkan paket belajar', sx + 34, sy + 430);
+        ctx.fillText('ngaji dan produk yang didapatkan.', sx + 34, sy + 448);
+
+        // Section Heading
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('MARATON BELAJAR NGAJI 14', sx + 20, sy + 496);
+        ctx.fillText('HARI: Spesial Hari Pahlawan', sx + 20, sy + 522);
+
+        // Dates rows
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('📅  06 Nov 2026 – 30 Nov 2026', sx + 22, sy + 562);
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('      Periode Pendaftaran', sx + 22, sy + 580);
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('📅  01 Dec 2026 – 14 Dec 2026', sx + 22, sy + 616);
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('      Periode Maraton', sx + 22, sy + 634);
+
+        // Bottom Purple CTA Button: Gabung sekarang
+        ctx.fillStyle = PALETTE.purple;
+        roundRect(sx + 20, sy + sh - 86, sw - 40, 56, 14);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Gabung sekarang', sx + sw / 2, sy + sh - 52);
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // Clean Scannable-Style Vector QR Card (S11: 30% width, centered at 50-68% height, 4-module white quiet zone)
+      function drawQrCard(cx, cy, size, scale = 1) {
+        if (scale <= 0.01) return;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        const pad = 26;
+        const boxH = size + 72;
+        drawShadowBox(-size / 2, -boxH / 2 + 12, size, boxH, 24, '#FFFFFF', PALETTE.yellow, 5, 28, 12);
+
+        const innerSize = size - pad * 2;
+        const qx = -innerSize / 2;
+        const qy = -boxH / 2 + 24;
+
+        if (customQrImage) {
+          ctx.drawImage(customQrImage, qx, qy, innerSize, innerSize);
+        } else {
+          // Crisp 21x21 high-contrast vector QR matrix with 3 finder patterns
+          const modules = 21;
+          const cell = innerSize / modules;
+          ctx.fillStyle = '#000000';
+
+          const isFinder = (r, c) =>
+            (r < 7 && c < 7) ||
+            (r < 7 && c >= modules - 7) ||
+            (r >= modules - 7 && c < 7);
+
+          for (let r = 0; r < modules; r++) {
+            for (let c = 0; c < modules; c++) {
+              if (isFinder(r, c)) continue;
+              // Deterministic pseudo-random data modules
+              const hash = Math.sin(r * 31.7 + c * 17.3 + 4.2);
+              if (hash > 0.05 || (r === 6 && c % 2 === 0) || (c === 6 && r % 2 === 0)) {
+                ctx.fillRect(qx + c * cell, qy + r * cell, Math.ceil(cell), Math.ceil(cell));
+              }
+            }
+          }
+
+          // Draw 3 Finder Squares
+          const drawFinder = (fr, fc) => {
+            const fx = qx + fc * cell;
+            const fy = qy + fr * cell;
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(fx, fy, cell * 7, cell * 7);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(fx + cell, fy + cell, cell * 5, cell * 5);
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(fx + cell * 2, fy + cell * 2, cell * 3, cell * 3);
+          };
+          drawFinder(0, 0);
+          drawFinder(0, modules - 7);
+          drawFinder(modules - 7, 0);
+        }
+
+        // Bottom label inside card
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '900 24px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SCAN UNTUK DAFTAR', 0, boxH / 2 - 14);
+
+        ctx.restore();
+      }
+
+      // Top Header Bumper & Safe-Zone Kinetic Subtitle Overlay
+      function drawHeaderAndSubtitles(shot, localT, shotDur) {
+        // Top Header (y: 135-235px, inside top 15% safe layout)
+        ctx.save();
+        drawTagPill(W / 2, 145, 'EPS 02. LARI DARI LELAH', 'rgba(15, 23, 42, 0.88)', PALETTE.yellow, 24, 1);
+
+        // Kinetic Subtitle Zone at 77-83% height (y: 1490-1610px, max 2 lines, clears IG bottom 20% UI)
+        const subAlpha = clamp(localT / 0.22) * clamp((shotDur - localT) / 0.18 + 0.35);
+        if (shot.sub && shot.sub.length) {
+          ctx.globalAlpha = subAlpha;
+          const boxW = 940;
+          const boxH = shot.sub.length > 1 ? 132 : 84;
+          const boxY = 1485;
+          drawShadowBox((W - boxW) / 2, boxY, boxW, boxH, 20, 'rgba(15, 23, 42, 0.90)', 'rgba(246, 194, 27, 0.45)', 2.5, 20, 8);
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          shot.sub.forEach((line, idx) => {
+            const isHighlight = idx === shot.sub.length - 1;
+            ctx.fillStyle = isHighlight ? PALETTE.yellow : '#FFFFFF';
+            ctx.font = `900 ${isHighlight ? 31 : 29}px "Plus Jakarta Sans", sans-serif`;
+            const lineY = boxY + (shot.sub.length > 1 ? 44 + idx * 46 : 43);
+            ctx.fillText(line, W / 2, lineY);
+          });
+        }
+        ctx.restore();
+      }
+
+      // Main Scene Renderer (0.0s -> 83.0s)
+      function renderScene(t) {
+        ctx.clearRect(0, 0, W, H);
+
+        // Find active shot
+        let shot = SHOTS[SHOTS.length - 1];
+        for (const s of SHOTS) {
+          if (t >= s.start && t < s.end) {
+            shot = s;
+            break;
+          }
+        }
+        const localT = t - shot.start;
+        const shotDur = shot.end - shot.start;
+
+        // ============================================================
+        // S01 (0-6s): Cork Board + 3 Polaroids + Red Strings + Detective
+        // ============================================================
+        if (shot.id === 'S01') {
+          drawCorkBoard(0);
+
+          // Top Case Tag
+          drawTagPill(W / 2, 240, 'KASUS #14: SIAPA YANG TIDAK PEGAL?', PALETTE.yellow, '#0F172A', 30, popOvershoot(localT, 0.05));
+
+          // 3 Runner Polaroids
+          const p1Scale = popOvershoot(localT, 0.15);
+          const p2Scale = popOvershoot(localT, 0.30);
+          const p3Scale = popOvershoot(localT, 0.45);
+
+          drawPolaroid(250, 520, 230, 275, -6, 'PELARI 07', (cx, cy) => {
+            drawRunner(cx, cy - 15, 0.48, { shirt: PALETTE.red, bib: '07', wince: true });
+          }, p1Scale);
+
+          drawPolaroid(540, 495, 230, 275, 3, 'PELARI 12', (cx, cy) => {
+            drawRunner(cx, cy - 15, 0.48, { shirt: '#2E9E5B', bib: '12' });
+          }, p2Scale);
+
+          drawPolaroid(830, 525, 230, 275, 6, 'PELARI 21', (cx, cy) => {
+            drawRunner(cx, cy - 15, 0.48, { shirt: '#94A3B8', bib: '21', hoodie: true, calmSmile: true });
+          }, p3Scale);
+
+          // Red Strings (1-4s line-draw)
+          const strProg = clamp((localT - 1.0) / 2.2);
+          drawRedString(250, 650, 540, 880, strProg, t * 2.5);
+          drawRedString(540, 625, 540, 880, strProg, t * 2.5 + 1);
+          drawRedString(830, 655, 540, 880, strProg, t * 2.5 + 2);
+
+          // Center Mystery Card with '?' Silhouette
+          const cardScale = popOvershoot(localT, 0.6);
+          drawShadowBox(375, 795, 330, 260, 18, '#0F172A', PALETTE.yellow, 5, 26, 12);
+          ctx.fillStyle = PALETTE.yellow;
+          ctx.font = '900 135px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('?', 540, 928);
+
+          // Yellow Sticky Notes pop-in (0-1s)
+          drawStickyNote(835, 860, 220, 165, 7, ['RAHASIANYA?'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 0.55));
+          drawStickyNote(810, 1105, 210, 145, -5, ['14 HARI', 'NON-STOP'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 0.85));
+
+          // Detective Cilik bottom-left raising magnifying glass (4-6s)
+          const raise = easeOutCubic((localT - 4.0) / 1.2);
+          drawDetective(270, 1180, 1.35, { raiseGlass: raise });
+        }
+
+        // ============================================================
+        // S02 (6-14s): Tebakan 1: Pemanasan -> BUKAN ITU
+        // ============================================================
+        else if (shot.id === 'S02') {
+          drawCorkBoard(0.42);
+          drawPolaroid(540, 410, 210, 245, -4, 'TERSANGKA 07', (cx, cy) => {
+            drawRunner(cx, cy - 12, 0.44, { shirt: PALETTE.red, bib: '07', wince: true });
+          }, 1);
+
+          // Red Tag
+          drawTagPill(W / 2, 245, 'SUDAH PEMANASAN, TETAP PEGAL', PALETTE.red, '#FFFFFF', 31, popOvershoot(localT, 0.1));
+
+          // Blank thought sticky pop-in (2-5s)
+          drawStickyNote(790, 620, 220, 155, 6, ['15 MENIT', 'STRETCHING'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 2.0));
+
+          // Characters: Detective + Sitting Wincing Runner 1
+          drawDetective(280, 960, 1.25, { headTilt: localT > 5 ? Math.sin(localT * 12) * 8 : 6, raiseGlass: 0.4 });
+          drawRunner(690, 980, 1.35, { shirt: PALETTE.red, bib: '07', sitting: true, wince: true });
+
+          // Guess Card: TEBAKAN 1: PEMANASAN + Strikethrough + Stamp BUKAN ITU
+          const cScale = popOvershoot(localT, 0.4);
+          drawShadowBox(210, 1215, 660, 175, 18, '#0F172A', '#475569', 3);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 40px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('TEBAKAN 1: PEMANASAN', 540, 1302);
+
+          // Strikethrough line at 4.5s
+          const strikeP = clamp((localT - 4.5) / 0.35);
+          if (strikeP > 0) {
+            ctx.strokeStyle = PALETTE.red;
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(255, 1302);
+            ctx.lineTo(lerp(255, 825, strikeP), 1302);
+            ctx.stroke();
+          }
+          if (localT >= 5.0) {
+            drawStamp(540, 1302, 'BUKAN ITU', PALETTE.red, -8, popOvershoot(localT, 5.0, 0.25));
+          }
+        }
+
+        // ============================================================
+        // S03 (14-22s): Tebakan 2: Sepatu -> BUKAN ITU
+        // ============================================================
+        else if (shot.id === 'S03') {
+          drawCorkBoard(0.42);
+          drawPolaroid(540, 410, 210, 245, 4, 'TERSANGKA 12', (cx, cy) => {
+            drawRunner(cx, cy - 12, 0.44, { shirt: '#2E9E5B', bib: '12' });
+          }, 1);
+
+          drawTagPill(W / 2, 245, 'SEPATU MAHAL, TETAP JEBOL', PALETTE.red, '#FFFFFF', 32, popOvershoot(localT, 0.1));
+          drawStickyNote(805, 620, 210, 150, -6, ['SOL LEPAS', 'HARI KE-9'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 1.8));
+
+          const detX = lerp(240, 340, easeOutCubic((localT - 2.0) / 1.5));
+          drawDetective(detX, 960, 1.25, { raiseGlass: clamp((localT - 2.0) / 1.2), headTilt: localT > 5 ? Math.sin(localT * 12) * 8 : 0 });
+          drawRunner(700, 960, 1.32, { shirt: '#2E9E5B', bib: '12', holdBrokenShoe: true, wince: localT > 4.5 });
+
+          drawShadowBox(210, 1215, 660, 175, 18, '#0F172A', '#475569', 3);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 40px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('TEBAKAN 2: SEPATU', 540, 1302);
+
+          const strikeP = clamp((localT - 4.5) / 0.35);
+          if (strikeP > 0) {
+            ctx.strokeStyle = PALETTE.red;
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(285, 1302);
+            ctx.lineTo(lerp(285, 795, strikeP), 1302);
+            ctx.stroke();
+          }
+          if (localT >= 5.0) {
+            drawStamp(540, 1302, 'BUKAN ITU', PALETTE.red, 7, popOvershoot(localT, 5.0, 0.25));
+          }
+        }
+
+        // ============================================================
+        // S04 (22-30s): Pelari 3 (Si Tenang) in Cone of Light + No Footprint
+        // ============================================================
+        else if (shot.id === 'S04') {
+          drawCorkBoard(0.35);
+
+          // Top Header & Yellow Tag
+          drawTagPill(260, 240, 'PELARI 3', '#0F172A', '#FFFFFF', 30, 1);
+          drawTagPill(695, 240, 'HARI KE-14, MASIH SEGAR', PALETTE.yellow, '#0F172A', 28, popOvershoot(localT, 0.2));
+
+          // Hanging Bulb + Warm Spotlight Cone (Only for Pelari 3 per Rule #4!)
+          const swing = localT < 2.2 ? Math.sin(localT * 4.5) * 0.08 * (1 - localT / 2.2) : 0;
+          ctx.save();
+          ctx.translate(580, 300);
+          ctx.rotate(swing);
+          // Cone of warm light
+          const cone = ctx.createLinearGradient(0, 40, 0, 960);
+          cone.addColorStop(0, 'rgba(246, 194, 27, 0.42)');
+          cone.addColorStop(1, 'rgba(246, 194, 27, 0.03)');
+          ctx.fillStyle = cone;
+          ctx.beginPath();
+          ctx.moveTo(-25, 45);
+          ctx.lineTo(25, 45);
+          ctx.lineTo(270, 960);
+          ctx.lineTo(-270, 960);
+          ctx.closePath();
+          ctx.fill();
+
+          // Bulb fixture
+          ctx.strokeStyle = '#0F172A';
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 42); ctx.stroke();
+          ctx.fillStyle = PALETTE.yellow;
+          ctx.beginPath(); ctx.arc(0, 48, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          // Si Tenang (Bib 21, Gray Hoodie, holding phone BACK facing viewer)
+          drawRunner(580, 960, 1.38, {
+            shirt: '#94A3B8',
+            bib: '21',
+            hoodie: true,
+            calmSmile: localT > 2.2,
+            holdPhoneBack: true
+          });
+
+          // Footprint Polaroid with Red Cross + Board Card "JEJAK KAKI: TIDAK ADA"
+          drawPolaroid(835, 535, 225, 275, 5, 'JEJAK KAKI', (cx, cy) => {
+            ctx.fillStyle = '#94A3B8';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 24, 46, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            // Red X
+            ctx.strokeStyle = PALETTE.red;
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(cx - 42, cy - 42); ctx.lineTo(cx + 42, cy + 42);
+            ctx.moveTo(cx + 42, cy - 42); ctx.lineTo(cx - 42, cy + 42);
+            ctx.stroke();
+          }, popOvershoot(localT, 0.6));
+
+          drawTagPill(815, 725, 'JEJAK KAKI: TIDAK ADA', PALETTE.red, '#FFFFFF', 22, popOvershoot(localT, 1.2));
+          drawStickyNote(230, 450, 210, 150, -7, ['TEBAKANMU?'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 0.4));
+
+          // Detective peeking from left (5-8s)
+          const detPeek = lerp(-120, 230, easeOutCubic((localT - 4.8) / 1.0));
+          drawDetective(detPeek, 1030, 1.22, { raiseGlass: 0.85 });
+        }
+
+        // ============================================================
+        // S05 (30-38s): Cartoon CCTV Monitor (Empty Track)
+        // ============================================================
+        else if (shot.id === 'S05') {
+          ctx.fillStyle = '#0B1324';
+          ctx.fillRect(0, 0, W, H);
+
+          drawTagPill(W / 2, 245, 'TIDAK ADA REKAMAN', PALETTE.red, '#FFFFFF', 34, popOvershoot(localT, 0.2));
+
+          // CCTV Monitor Frame
+          const mx = 110, my = 330, mw = 860, mh = 560;
+          drawShadowBox(mx, my, mw, mh, 28, '#1E293B', '#475569', 8, 30, 16);
+
+          // Screen area
+          const sx = mx + 28, sy = my + 28, sw = mw - 56, sh = mh - 86;
+          ctx.save();
+          roundRect(sx, sy, sw, sh, 14);
+          ctx.clip();
+
+          // Flicker on (0-2s)
+          const flicker = localT < 1.5 ? (Math.sin(localT * 45) > 0 ? 0.95 : 0.35) : 1;
+          ctx.globalAlpha = flicker;
+          ctx.fillStyle = '#0D2622';
+          ctx.fillRect(sx, sy, sw, sh);
+
+          // Empty running track lanes
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = 4;
+          for (let i = 0; i < 5; i++) {
+            const ly = sy + 180 + i * 58;
+            ctx.beginPath();
+            ctx.moveTo(sx, ly);
+            ctx.lineTo(sx + sw, ly - 55);
+            ctx.stroke();
+          }
+
+          // Dry leaf blowing across empty track (2-6s)
+          const leafProg = clamp((localT - 1.8) / 4.2);
+          if (leafProg > 0 && leafProg < 1) {
+            const lx = lerp(sx - 30, sx + sw + 30, leafProg);
+            const ly = sy + 270 + Math.sin(leafProg * 14) * 28;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(leafProg * 8);
+            ctx.fillStyle = PALETTE.yellow;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 18, 9, 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Rolling CCTV Scanlines
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+          const scanOffset = (t * 80) % 16;
+          for (let y = sy + scanOffset; y < sy + sh; y += 16) {
+            ctx.fillRect(sx, y, sw, 4);
+          }
+
+          // REC dot & blank timestamp strip
+          if (Math.floor(t * 2) % 2 === 0) {
+            ctx.fillStyle = PALETTE.red;
+            ctx.beginPath();
+            ctx.arc(sx + 38, sy + 36, 10, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 22px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText('CAM-02 • LINTASAN KOSONG', sx + 60, sy + 44);
+
+          ctx.fillStyle = 'rgba(0,0,0,0.65)';
+          ctx.fillRect(sx, sy + sh - 46, sw, 46);
+          ctx.fillStyle = '#94A3B8';
+          ctx.fillText('-- : -- : --   [NO MOTION DETECTED]', sx + 24, sy + sh - 16);
+          ctx.restore();
+
+          // Detective squinting & eyes widening at 6-8s
+          drawDetective(540, 1170, 1.38, { raiseGlass: 0.9, wideEyes: localT >= 6.0 });
+        }
+
+        // ============================================================
+        // S06 (38-47s): 4 Evidence Polaroids (A-D) + Red Strings + Question Card
+        // ============================================================
+        else if (shot.id === 'S06') {
+          drawCorkBoard(0);
+
+          drawTagPill(W / 2, 240, 'TULIS TEBAKANMU DI KOMENTAR', PALETTE.yellow, '#0F172A', 30, popOvershoot(localT, 0.15));
+
+          const items = [
+            { x: 245, y: 495, rot: -6, label: 'BUKTI A', icon: 'clock', delay: 0.1 },
+            { x: 835, y: 495, rot: 6,  label: 'BUKTI B', icon: 'mic',   delay: 0.4 },
+            { x: 245, y: 1115, rot: 5, label: 'BUKTI C', icon: 'note',  delay: 0.7 },
+            { x: 835, y: 1115, rot: -5, label: 'BUKTI D', icon: 'trophy', delay: 1.0 }
+          ];
+
+          // Red strings draw from 4 polaroids to center card (1.3-5.5s)
+          const strP = clamp((localT - 1.3) / 3.2);
+          items.forEach((it, idx) => {
+            drawRedString(it.x, it.y, 540, 810, strP, t * 3 + idx);
+          });
+
+          items.forEach((it) => {
+            const sc = popOvershoot(localT, it.delay);
+            drawPolaroid(it.x, it.y, 245, 285, it.rot, it.label, (cx, cy) => {
+              drawEvidenceIcon(it.icon, cx, cy, 1.15);
+            }, sc);
+          });
+
+          // Center Mystery Card vibrating at 6-9s
+          const shake = localT >= 6.0 ? Math.sin(localT * 42) * 8 : 0;
+          const pulse = localT >= 6.0 ? 1 + Math.sin(localT * 16) * 0.05 : 1;
+          ctx.save();
+          ctx.translate(540 + shake, 810);
+          ctx.scale(pulse, pulse);
+          drawShadowBox(-155, -135, 310, 270, 20, '#0F172A', PALETTE.yellow, 6, 28, 12);
+          ctx.fillStyle = PALETTE.yellow;
+          ctx.font = '900 135px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('?', 0, 6);
+          ctx.restore();
+        }
+
+        // ============================================================
+        // S07 (47-54s): Bridge — Detective & Si Tenang Extending Phone (Back Facing)
+        // ============================================================
+        else if (shot.id === 'S07') {
+          drawCorkBoard(0.28);
+
+          // Glowing & vibrating RAHASIANYA? card behind them
+          const shake = Math.sin(localT * 36) * 6;
+          drawShadowBox(350 + shake, 360, 380, 175, 18, '#0F172A', PALETTE.yellow, 5);
+          ctx.fillStyle = PALETTE.yellow;
+          ctx.font = '900 40px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('RAHASIANYA?', 540 + shake, 448);
+
+          // Dialogue bubbles
+          drawTagPill(300, 640, '"KAMU LATIHAN DI MANA?"', '#FFFFFF', '#0F172A', 24, popOvershoot(localT, 0.3));
+          drawTagPill(740, 725, '"BOLEH LIHAT?"', PALETTE.yellow, '#0F172A', 26, popOvershoot(localT, 2.4));
+
+          // Detective (tilts head 0-2s, eyes sparkle 5-7s)
+          drawDetective(310, 1020, 1.35, {
+            headTilt: localT < 2.5 ? -10 : 0,
+            raiseGlass: 0.35,
+            wideEyes: localT >= 5.0
+          });
+
+          // Si Tenang extending phone with BACK facing viewer + purple glow leak
+          drawRunner(745, 1015, 1.38, {
+            shirt: '#94A3B8',
+            bib: '21',
+            hoodie: true,
+            calmSmile: true,
+            holdPhoneBack: true,
+            extendPhone: localT >= 2.0
+          });
+        }
+
+        // ============================================================
+        // S08 (54-62s): TWIST! Card Flip -> Real Qara'a Mockup + TERPECAHKAN
+        // ============================================================
+        else if (shot.id === 'S08') {
+          // Dark Teal Background (#08303F) with Purple Glow (#A259FF)
+          ctx.fillStyle = PALETTE.tealDark;
+          ctx.fillRect(0, 0, W, H);
+
+          const bgGlow = ctx.createRadialGradient(W / 2, H / 2 - 60, 80, W / 2, H / 2 - 60, 760);
+          bgGlow.addColorStop(0, 'rgba(162, 89, 255, 0.38)');
+          bgGlow.addColorStop(1, 'rgba(8, 48, 63, 0)');
+          ctx.fillStyle = bgGlow;
+          ctx.fillRect(0, 0, W, H);
+
+          // Red strings ending at the phone
+          drawRedString(120, 320, 340, 760, 1, t * 2);
+          drawRedString(960, 320, 740, 760, 1, t * 2 + 1);
+
+          // 3D Horizontal Card Flip (0-1.6s)
+          const flipP = clamp(localT / 1.5);
+          const floatY = localT > 2.0 ? Math.sin((localT - 2.0) * 3.5) * 6 : 0;
+
+          if (flipP < 0.5) {
+            const scaleX = Math.cos(flipP * Math.PI);
+            ctx.save();
+            ctx.translate(W / 2, 790);
+            ctx.scale(Math.max(0.04, scaleX), 1);
+            drawShadowBox(-225, -430, 450, 860, 42, '#0F172A', PALETTE.yellow, 6);
+            ctx.fillStyle = PALETTE.yellow;
+            ctx.font = '900 180px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('?', 0, 0);
+            ctx.restore();
+          } else {
+            const scaleX = Math.sin((flipP - 0.5) * Math.PI);
+            ctx.save();
+            ctx.translate(W / 2, 790 + floatY);
+            ctx.scale(Math.max(0.04, scaleX), 1);
+            drawQaraaMockup(0, 0, 1.02, Math.sin(localT * 4) * 0.5 + 0.5);
+            ctx.restore();
+          }
+
+          // Green Stamp TERPECAHKAN (#3DB56B)
+          if (localT >= 1.6) {
+            drawStamp(W / 2, 1325, 'TERPECAHKAN', PALETTE.green, -6, popOvershoot(localT, 1.6, 0.28));
+          }
+        }
+
+        // ============================================================
+        // S09 (62-69s): 2x2 Grid of 4 Evidence Cards Flipping to Qara'a Features
+        // ============================================================
+        else if (shot.id === 'S09') {
+          ctx.fillStyle = PALETTE.tealDark;
+          ctx.fillRect(0, 0, W, H);
+
+          const bgGlow = ctx.createRadialGradient(W / 2, 740, 80, W / 2, 740, 680);
+          bgGlow.addColorStop(0, 'rgba(162, 89, 255, 0.36)');
+          bgGlow.addColorStop(1, 'rgba(8, 48, 63, 0)');
+          ctx.fillStyle = bgGlow;
+          ctx.fillRect(0, 0, W, H);
+
+          const cards = [
+            { x: 310, y: 490, icon: 'clock',  title: 'MISI HARIAN',     sub: 'Target 14 Hari', delay: 0.1 },
+            { x: 770, y: 490, icon: 'mic',    title: 'MURAJAAH (AI)',   sub: 'Koreksi Tajwid', delay: 0.5 },
+            { x: 310, y: 865, icon: 'note',   title: 'FEEDBACK USTADZ', sub: 'Bimbingan Mentor', delay: 0.9 },
+            { x: 770, y: 865, icon: 'trophy', title: 'LEADERBOARD',     sub: 'Klasemen Harian', delay: 1.3 }
+          ];
+
+          cards.forEach((c) => {
+            const p = clamp((localT - c.delay) / 0.55);
+            const sx = p < 0.5 ? Math.cos(p * Math.PI) : Math.sin((p - 0.5) * Math.PI);
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.scale(Math.max(0.05, sx), 1);
+
+            if (p < 0.5) {
+              drawShadowBox(-190, -155, 380, 310, 20, '#FFFFFF');
+              drawEvidenceIcon(c.icon, 0, -15, 1.2);
+            } else {
+              drawShadowBox(-190, -155, 380, 310, 20, '#132A46', PALETTE.purple, 4);
+              drawEvidenceIcon(c.icon, 0, -42, 1.05);
+              ctx.fillStyle = PALETTE.yellow;
+              ctx.font = '900 28px "Plus Jakarta Sans", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(c.title, 0, 58);
+
+              ctx.fillStyle = '#E2E8F0';
+              ctx.font = '700 20px "JetBrains Mono", monospace';
+              ctx.fillText(c.sub, 0, 98);
+            }
+            ctx.restore();
+          });
+
+          // Detective pointing & thumbs up at 5-7s
+          drawDetective(265, 1210, 1.22, {
+            raiseGlass: localT < 5.0 ? 0.85 : 0.2,
+            thumbsUp: localT >= 5.0
+          });
+        }
+
+        // ============================================================
+        // S10 (69-75s): Warm Amber Relief — "KAKI PEGAL. HATI TENANG."
+        // ============================================================
+        else if (shot.id === 'S10') {
+          drawCorkBoard(0.35);
+
+          // Warm amber glow overlay
+          const amber = ctx.createRadialGradient(W / 2, 780, 100, W / 2, 780, 820);
+          amber.addColorStop(0, 'rgba(251, 191, 36, 0.34)');
+          amber.addColorStop(1, 'rgba(15, 23, 42, 0.45)');
+          ctx.fillStyle = amber;
+          ctx.fillRect(0, 0, W, H);
+
+          // Kinetic 3-Word Punch
+          drawTagPill(W / 2, 310, 'KAKI PEGAL.', '#0F172A', '#FFFFFF', 46, popOvershoot(localT, 0.2));
+          drawTagPill(W / 2, 420, 'HATI TENANG.', PALETTE.yellow, '#0F172A', 48, popOvershoot(localT, 1.4));
+
+          // Si Tenang & Detective smiling warmly behind
+          drawRunner(380, 780, 1.15, { shirt: '#94A3B8', bib: '21', hoodie: true, calmSmile: true });
+          drawDetective(700, 800, 1.12, { raiseGlass: 0.15 });
+
+          // Pelari 1 & 2 reclining comfortably with feet propped on cushions, phones back-facing
+          drawRunner(290, 1140, 1.12, { shirt: PALETTE.red, bib: '07', reclining: true, calmSmile: true, holdPhoneBack: true });
+          drawRunner(760, 1140, 1.12, { shirt: '#2E9E5B', bib: '12', reclining: true, calmSmile: true, holdPhoneBack: true });
+        }
+
+        // ============================================================
+        // S11 (75-83s): Prize Pool Rp2 Juta + Static QR Card (79-83s)
+        // ============================================================
+        else if (shot.id === 'S11') {
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, '#1E1035');
+          grad.addColorStop(0.55, PALETTE.tealDark);
+          grad.addColorStop(1, '#0F172A');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Prize Header
+          drawTagPill(W / 2, 245, 'TOTAL HADIAH Rp2.000.000', PALETTE.yellow, '#0F172A', 34, popOvershoot(localT, 0.1));
+          drawTagPill(W / 2, 325, 'PEMENANG SEBELUMNYA TIDAK IKUT', 'rgba(255,255,255,0.12)', '#E2E8F0', 21, popOvershoot(localT, 0.35));
+
+          // Left Phone Mockup sliding in (0-1.5s)
+          const phoneX = lerp(-240, 295, easeOutCubic(localT / 1.4));
+          drawQaraaMockup(phoneX, 740, 0.62, 0.3);
+
+          // Right Stacked Trophies (Gold, Silver, Bronze) pop-in (1.5-4s)
+          const prizes = [
+            { y: 515, rank: 'JUARA 1', amount: 'Rp1 JUTA',   color: '#F6C21B', delay: 1.5 },
+            { y: 665, rank: 'JUARA 2', amount: 'Rp600 RB',   color: '#CBD5E1', delay: 2.0 },
+            { y: 815, rank: 'JUARA 3', amount: 'Rp400 RB',   color: '#D97706', delay: 2.5 }
+          ];
+
+          prizes.forEach((pr) => {
+            const sc = popOvershoot(localT, pr.delay);
+            if (sc <= 0.01) return;
+            ctx.save();
+            ctx.translate(775, pr.y);
+            ctx.scale(sc, sc);
+            drawShadowBox(-210, -56, 420, 112, 18, 'rgba(15, 23, 42, 0.88)', pr.color, 3.5, 16, 8);
+
+            // Trophy badge
+            ctx.fillStyle = pr.color;
+            ctx.beginPath();
+            ctx.arc(-145, 0, 32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '900 26px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🏆', -145, 2);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = pr.color;
+            ctx.font = '800 20px "JetBrains Mono", monospace';
+            ctx.fillText(pr.rank, -95, -18);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 32px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(pr.amount, -95, 18);
+            ctx.restore();
+          });
+
+          // QR Card centered at ~58% height (y = 1135px), pop-in at 4.0s (79s), 100% STATIC until 83s!
+          const qrScale = localT >= 4.0 ? Math.min(1, popOvershoot(localT, 4.0, 0.25)) : 0;
+          if (qrScale > 0) {
+            drawQrCard(540, 1145, 330, localT >= 4.3 ? 1 : qrScale);
+          }
+
+          // Detective waving at bottom-left corner
+          drawDetective(185, 1245, 1.05, { wave: true });
+        }
+
+        // Draw unified top header + kinetic subtitle bar
+        drawHeaderAndSubtitles(shot, localT, shotDur);
+      }
+
+      // Update UI Scrubber & Shot Indicators
+      function updateUI() {
+        scrubber.value = currentTime.toFixed(2);
+        timeLabel.textContent = `${currentTime.toFixed(1)}s / ${TOTAL_DURATION.toFixed(1)}s`;
+
+        let activeShot = SHOTS[0];
+        for (const s of SHOTS) {
+          if (currentTime >= s.start && currentTime < s.end) {
+            activeShot = s;
+            break;
+          }
+          if (currentTime >= TOTAL_DURATION) activeShot = SHOTS[SHOTS.length - 1];
+        }
+        shotTag.textContent = activeShot.id;
+
+        document.querySelectorAll('.shot-pill').forEach((el) => {
+          el.classList.toggle('active', el.dataset.id === activeShot.id);
+        });
+      }
+
+      // Main Animation Loop
+      function tick(ts) {
+        if (!lastTimestamp) lastTimestamp = ts;
+        const dt = (ts - lastTimestamp) / 1000;
+        lastTimestamp = ts;
+
+        if (isPlaying) {
+          currentTime += dt * playbackRate;
+          if (currentTime >= TOTAL_DURATION) {
+            currentTime = TOTAL_DURATION;
+            isPlaying = false;
+            renderScene(currentTime);
+            updateUI();
+            if (isRecording) {
+              stopRecordingIfActive(true);
+            } else {
+              statusNote.innerHTML = 'Selesai diputar. Klik <strong>Putar &amp; Rekam Otomatis</strong> untuk mengunduh file video.';
+            }
+            return;
+          }
+          renderScene(currentTime);
+          updateUI();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Canvas MediaRecorder Setup
+      function startRecordingAndPlay() {
+        if (recordedBlobUrl) {
+          URL.revokeObjectURL(recordedBlobUrl);
+          recordedBlobUrl = null;
+        }
+        btnDownload.style.display = 'none';
+        recordedChunks = [];
+        playbackRate = 1;
+        btnSpeed.textContent = '1x';
+        currentTime = 0;
+
+        if (typeof canvas.captureStream === 'function' && typeof MediaRecorder !== 'undefined') {
+          const stream = canvas.captureStream(30);
+          const candidates = [
+            { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+            { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+            { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+            { mime: 'video/webm', ext: 'webm' }
+          ];
+          const chosen = candidates.find((c) => MediaRecorder.isTypeSupported(c.mime)) || { mime: '', ext: 'webm' };
+          recordedExt = chosen.ext;
+
+          try {
+            mediaRecorder = chosen.mime
+              ? new MediaRecorder(stream, { mimeType: chosen.mime, videoBitsPerSecond: 6_000_000 })
+              : new MediaRecorder(stream);
+
+            mediaRecorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+            };
+
+            mediaRecorder.onstop = () => {
+              const blob = new Blob(recordedChunks, { type: chosen.mime || 'video/webm' });
+              recordedBlobUrl = URL.createObjectURL(blob);
+              btnDownload.style.display = 'inline-flex';
+              recBadge.classList.remove('active');
+              statusNote.innerHTML = `<strong>Rekaman selesai!</strong> Klik tombol hijau <strong>Download Video</strong> untuk menyimpan file (.${recordedExt}).`;
+            };
+
+            mediaRecorder.start(250);
+            isRecording = true;
+            recBadge.classList.add('active');
+            recText.textContent = `REC 1080×1920 (.${recordedExt.toUpperCase()})`;
+            statusNote.innerHTML = 'Sedang merekam otomatis <strong>0–83 detik</strong>... Jangan tutup tab sampai selesai.';
+          } catch (err) {
+            console.warn('MediaRecorder fallback:', err);
+            isRecording = false;
+          }
+        }
+
+        isPlaying = true;
+        lastTimestamp = null;
+        requestAnimationFrame(tick);
+      }
+
+      function stopRecordingIfActive(completed) {
+        if (isRecording && mediaRecorder && mediaRecorder.state !== 'inactive') {
+          isRecording = false;
+          if (completed) {
+            mediaRecorder.stop();
+          } else {
+            mediaRecorder.onstop = null;
+            mediaRecorder.stop();
+            recBadge.classList.remove('active');
+            statusNote.innerHTML = 'Rekaman dibatalkan karena timeline digeser. Klik <strong>Putar &amp; Rekam Otomatis</strong> untuk merekam ulang.';
+          }
+        }
+      }
+
+      // Event Listeners
+      btnRecordPlay.addEventListener('click', startRecordingAndPlay);
+
+      btnPause.addEventListener('click', () => {
+        if (isPlaying) {
+          isPlaying = false;
+          btnPause.textContent = 'Lanjut';
+          if (isRecording && mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.pause();
+          }
+        } else {
+          if (currentTime >= TOTAL_DURATION) currentTime = 0;
+          isPlaying = true;
+          lastTimestamp = null;
+          btnPause.textContent = 'Jeda';
+          if (isRecording && mediaRecorder && mediaRecorder.state === 'paused') {
+            mediaRecorder.resume();
+          }
+          requestAnimationFrame(tick);
+        }
+      });
+
+      btnSpeed.addEventListener('click', () => {
+        if (isRecording) return; // Keep 1x during recording for accurate 83s export
+        playbackRate = playbackRate === 1 ? 2 : playbackRate === 2 ? 4 : 1;
+        btnSpeed.textContent = `${playbackRate}x`;
+      });
+
+      scrubber.addEventListener('input', () => {
+        stopRecordingIfActive(false);
+        currentTime = parseFloat(scrubber.value);
+        updateUI();
+        renderScene(currentTime);
+      });
+
+      btnDownload.addEventListener('click', () => {
+        if (!recordedBlobUrl) return;
+        const a = document.createElement('a');
+        a.href = recordedBlobUrl;
+        a.download = `Eps02-Lari-Dari-Lelah-1080x1920.${recordedExt}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      // Initial Frame Render
+      updateUI();
+      renderScene(0);
+    })();
+  </script>
+</body>
+</html>
