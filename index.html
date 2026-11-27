@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Eps 02. Lari dari Lelah — Kasus #14 (9:16 Motion Graphic)</title>
+  <title>Eps 02. Lari dari Lelah — Kasus #14 (Faceless 9:16)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -52,7 +52,6 @@
 
     .canvas-frame {
       position: relative;
-      width: 100%;
       aspect-ratio: 9 / 16;
       max-height: 76vh;
       width: auto;
@@ -69,7 +68,6 @@
       display: block;
     }
 
-    /* Recording Pill Indicator */
     .rec-badge {
       position: absolute;
       top: 12px;
@@ -106,7 +104,6 @@
       50% { opacity: 0.35; transform: scale(0.8); }
     }
 
-    /* Controls Dock */
     .controls-dock {
       width: 100%;
       max-width: 540px;
@@ -288,7 +285,7 @@
       const H = 1920;
       const TOTAL_DURATION = 83.0;
 
-      // Shot timeline definition exact to storyboard PDF
+      // Shot timeline definition (Tanpa kata "TWIST" di layar)
       const SHOTS = [
         { id: 'S01', start: 0,  end: 6,  title: 'Hook Papan Kasus', sub: ['14 HARI LARI BERTURUT-TURUT', 'KAKINYA NGGAK PEGAL • TEBAK RAHASIANYA!'] },
         { id: 'S02', start: 6,  end: 14, title: 'Tebakan 1: Pemanasan', sub: ['TEBAKAN PERTAMA: PEMANASAN', 'SUDAH 15 MENIT, TETAP PEGAL'] },
@@ -296,14 +293,13 @@
         { id: 'S04', start: 22, end: 30, title: 'Pelari 3 (Si Tenang)', sub: ['DUA TEBAKAN GUGUR • TEBAKAN KETIGA: PUNYAMU', 'PELARI KETIGA, HARI KE-14 • TIDAK PEGAL'] },
         { id: 'S05', start: 30, end: 38, title: 'Rekaman CCTV', sub: ['ANEH • CCTV TIDAK PERNAH MEREKAMNYA', 'DIA TIDAK PERNAH LARI DI SINI'] },
         { id: 'S06', start: 38, end: 47, title: 'Empat Bukti Tas', sub: ['DI TASNYA ADA EMPAT BENDA:', 'JAM, MIKROFON, CATATAN MENTOR, PIALA'] },
-        { id: 'S07', start: 47, end: 54, title: 'Jembatan Twist', sub: ['"KAMU LATIHAN DI MANA?"', '"BOLEH LIHAT?"'] },
-        { id: 'S08', start: 54, end: 62, title: 'Twist Mockup Qara\'a', sub: ['TWIST: MARATON BELAJAR NGAJI QARA\'A', '14 HARI, MULAI DARI HP KAMU'] },
+        { id: 'S07', start: 47, end: 54, title: 'Jembatan Rahasia', sub: ['"KAMU LATIHAN DI MANA?"', '"BOLEH LIHAT?"'] },
+        { id: 'S08', start: 54, end: 62, title: 'Jawaban Terpecahkan', sub: ['RAHASIANYA BUKAN DI KAKI!', 'MARATON BELAJAR NGAJI 14 HARI DI HP'] },
         { id: 'S09', start: 62, end: 69, title: 'Bedah 4 Fitur', sub: ['JAM: MISI HARIAN • MIKROFON: MURAJAAH AI', 'FEEDBACK USTADZ • LEADERBOARD'] },
         { id: 'S10', start: 69, end: 75, title: 'Refleksi Hangat', sub: ['ADA LELAH DI KAKI • ADA LELAH DI HATI', 'YANG INI UNTUK YANG KEDUA'] },
         { id: 'S11', start: 75, end: 83, title: 'Hadiah & QR Daftar', sub: ['HADIAH Rp2 JUTA • DAFTAR SAMPAI 30 NOVEMBER', 'CUKUP LANGGANAN QARA\'A PRO • SCAN QR INI'] }
       ];
 
-      // Color Tokens (Strict Visual Bible)
       const PALETTE = {
         yellow: '#F6C21B',
         red: '#E5393A',
@@ -311,7 +307,6 @@
         purple: '#A259FF',
         tealDark: '#08303F',
         cork: '#C18653',
-        corkDark: '#9A6336',
         wood: '#5E381E',
         cream: '#F5E7CE',
         navy: '#0F172A',
@@ -345,7 +340,6 @@
       const statusNote = document.getElementById('statusNote');
       const qrInput = document.getElementById('qrInput');
 
-      // Populate Shot Jumper Pills
       SHOTS.forEach((s) => {
         const pill = document.createElement('button');
         pill.className = 'shot-pill';
@@ -360,7 +354,6 @@
         shotsStrip.appendChild(pill);
       });
 
-      // Optional Custom QR PNG Upload
       qrInput.addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -373,15 +366,10 @@
         img.src = URL.createObjectURL(file);
       });
 
-      // Easing & Math Helpers
       const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
       const lerp = (a, b, t) => a + (b - a) * t;
       const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
-      const easeInOutCubic = (t) => {
-        t = clamp(t);
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      };
-      // 3-frame pop-in overshoot (at 30fps, 3 frames = 0.1s)
+
       function popOvershoot(localT, startT, dur = 0.28) {
         const p = clamp((localT - startT) / dur);
         if (p <= 0) return 0;
@@ -391,7 +379,6 @@
         return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
       }
 
-      // Pre-generate deterministic cork texture speckles
       const corkDots = [];
       for (let i = 0; i < 420; i++) {
         corkDots.push({
@@ -402,7 +389,6 @@
         });
       }
 
-      // Drawing Primitives
       function roundRect(x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -434,23 +420,19 @@
 
       function drawCorkBoard(blurAmount = 0) {
         ctx.save();
-        // Outer dark room backdrop
         ctx.fillStyle = '#2B1B10';
         ctx.fillRect(0, 0, W, H);
 
-        // Wooden frame
         const pad = 28;
         roundRect(pad, pad + 60, W - pad * 2, H - pad * 2 - 120, 26);
         ctx.fillStyle = PALETTE.wood;
         ctx.fill();
 
-        // Cork interior
         const inner = 54;
         roundRect(inner, inner + 60, W - inner * 2, H - inner * 2 - 120, 14);
         ctx.fillStyle = PALETTE.cork;
         ctx.fill();
 
-        // Cork speckles
         ctx.save();
         roundRect(inner, inner + 60, W - inner * 2, H - inner * 2 - 120, 14);
         ctx.clip();
@@ -460,7 +442,6 @@
           ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
           ctx.fill();
         }
-        // Subtle vignette
         const grad = ctx.createRadialGradient(W / 2, H / 2, 220, W / 2, H / 2, 1050);
         grad.addColorStop(0, 'rgba(0,0,0,0)');
         grad.addColorStop(1, 'rgba(28, 15, 7, 0.45)');
@@ -482,19 +463,16 @@
         ctx.rotate((rotDeg * Math.PI) / 180);
         ctx.scale(scale, scale);
 
-        // Paper shadow
         ctx.shadowColor = 'rgba(0,0,0,0.32)';
         ctx.shadowBlur = 18;
         ctx.shadowOffsetY = 10;
         ctx.fillStyle = bg;
         ctx.fillRect(-w / 2, -h / 2, w, h);
 
-        // Folded top strip
         ctx.shadowColor = 'transparent';
         ctx.fillStyle = 'rgba(0,0,0,0.08)';
         ctx.fillRect(-w / 2, -h / 2, w, 24);
 
-        // Red pushpin
         ctx.fillStyle = PALETTE.red;
         ctx.beginPath();
         ctx.arc(0, -h / 2 + 12, 11, 0, Math.PI * 2);
@@ -504,7 +482,6 @@
         ctx.arc(-3, -h / 2 + 9, 3.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Text lines
         if (lines && lines.length) {
           ctx.fillStyle = textColor;
           ctx.textAlign = 'center';
@@ -529,7 +506,6 @@
 
         drawShadowBox(-w / 2, -h / 2, w, h, 10, borderColor, null, 0, 22, 12);
 
-        // Inner photo box
         const pad = 16;
         const photoH = h - 76;
         ctx.fillStyle = '#1E293B';
@@ -544,13 +520,11 @@
           ctx.restore();
         }
 
-        // Pushpin
         ctx.fillStyle = PALETTE.red;
         ctx.beginPath();
         ctx.arc(0, -h / 2 + 8, 12, 0, Math.PI * 2);
         ctx.fill();
 
-        // Bottom caption
         if (label) {
           ctx.fillStyle = '#0F172A';
           ctx.font = '800 24px "JetBrains Mono", monospace';
@@ -630,14 +604,17 @@
         ctx.restore();
       }
 
-      // Chibi Character: Detektif Cilik (10yo, two pigtails, cream trench coat, detective hat, magnifying glass)
+      // =========================================================================
+      // FACELESS MALE DETECTIVE (Karakter Laki-Laki Faceless + Topi Fedora + Trench Coat)
+      // =========================================================================
       function drawDetective(x, y, scale = 1, opts = {}) {
         const {
           raiseGlass = 0,
           headTilt = 0,
           thumbsUp = false,
           wave = false,
-          wideEyes = false
+          surprised = false,
+          thinking = false
         } = opts;
 
         ctx.save();
@@ -647,141 +624,197 @@
         // Soft oval ground shadow
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
         ctx.beginPath();
-        ctx.ellipse(0, 195, 95, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 195, 96, 22, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Legs & brown boots
-        ctx.fillStyle = '#3B281E';
-        roundRect(-36, 130, 26, 62, 12);
+        // Dark slacks & leather shoes
+        ctx.fillStyle = '#1E293B';
+        roundRect(-36, 130, 27, 62, 11);
         ctx.fill();
-        roundRect(10, 130, 26, 62, 12);
+        roundRect(9, 130, 27, 62, 11);
         ctx.fill();
 
-        // Cream trench coat body
+        // Masculine Cream Trench Coat (structured shoulders)
         ctx.fillStyle = PALETTE.cream;
         ctx.beginPath();
-        ctx.moveTo(-58, 35);
-        ctx.lineTo(58, 35);
-        ctx.lineTo(74, 150);
-        ctx.lineTo(-74, 150);
+        ctx.moveTo(-62, 34);
+        ctx.lineTo(62, 34);
+        ctx.lineTo(72, 152);
+        ctx.lineTo(-72, 152);
         ctx.closePath();
         ctx.fill();
 
-        // Coat lapel & buttons
+        // Inner dark shirt V-neck & golden tie
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.moveTo(-22, 34);
+        ctx.lineTo(22, 34);
+        ctx.lineTo(0, 82);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = PALETTE.yellow;
+        ctx.beginPath();
+        ctx.moveTo(-6, 44);
+        ctx.lineTo(6, 44);
+        ctx.lineTo(8, 76);
+        ctx.lineTo(0, 86);
+        ctx.lineTo(-8, 76);
+        ctx.closePath();
+        ctx.fill();
+
+        // Coat lapels & belt
         ctx.strokeStyle = '#C9B28E';
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.moveTo(0, 40);
-        ctx.lineTo(0, 148);
+        ctx.moveTo(-22, 34);
+        ctx.lineTo(-34, 68);
+        ctx.lineTo(-8, 84);
+        ctx.moveTo(22, 34);
+        ctx.lineTo(34, 68);
+        ctx.lineTo(8, 84);
+        ctx.moveTo(0, 86);
+        ctx.lineTo(0, 150);
         ctx.stroke();
 
-        ctx.fillStyle = '#8C6D46';
-        [-18, 18].forEach((bx) => {
-          [75, 110].forEach((by) => {
-            ctx.beginPath();
-            ctx.arc(bx, by, 5, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        });
+        // Coat waist belt
+        ctx.fillStyle = '#C9B28E';
+        roundRect(-66, 98, 132, 12, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-10, 96, 20, 16);
 
-        // Left arm (optional wave or thumbs up)
+        // Left arm (wave / thumbsUp / hand-on-chin thinking)
         ctx.save();
-        ctx.translate(-58, 52);
-        if (wave) ctx.rotate(-0.6 + Math.sin(currentTime * 8) * 0.25);
-        if (thumbsUp) ctx.rotate(-0.45);
-        ctx.fillStyle = PALETTE.cream;
-        roundRect(-18, 0, 26, 66, 12);
-        ctx.fill();
-        // Hand
-        ctx.fillStyle = '#FCD5B5';
-        ctx.beginPath();
-        ctx.arc(-5, 68, 14, 0, Math.PI * 2);
-        ctx.fill();
-        if (thumbsUp) {
-          roundRect(-10, 44, 10, 20, 5);
+        ctx.translate(-62, 48);
+        if (wave) {
+          ctx.rotate(-2.35 + Math.sin(currentTime * 8) * 0.25);
+          ctx.fillStyle = PALETTE.cream;
+          roundRect(-14, 0, 26, 66, 12);
+          ctx.fill();
+          ctx.fillStyle = '#FCD5B5';
+          ctx.beginPath();
+          ctx.arc(-1, 68, 14, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (thumbsUp) {
+          ctx.rotate(-0.65);
+          ctx.fillStyle = PALETTE.cream;
+          roundRect(-16, 0, 26, 66, 12);
+          ctx.fill();
+          ctx.fillStyle = '#FCD5B5';
+          ctx.beginPath();
+          ctx.arc(-3, 68, 14, 0, Math.PI * 2);
+          ctx.fill();
+          roundRect(-8, 43, 10, 21, 5);
+          ctx.fill();
+        } else if (thinking) {
+          ctx.rotate(-1.85);
+          ctx.fillStyle = PALETTE.cream;
+          roundRect(-14, 0, 26, 64, 12);
+          ctx.fill();
+          ctx.fillStyle = '#FCD5B5';
+          ctx.beginPath();
+          ctx.arc(-1, 66, 14, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = PALETTE.cream;
+          roundRect(-18, 0, 26, 66, 12);
+          ctx.fill();
+          ctx.fillStyle = '#FCD5B5';
+          ctx.beginPath();
+          ctx.arc(-5, 68, 14, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
 
-        // Big Chibi Head (40% of body height)
+        // FACELESS HEAD (Clean smooth silhouette, NO eyes/nose/mouth)
         ctx.save();
         ctx.translate(0, -35);
         ctx.rotate((headTilt * Math.PI) / 180);
 
-        // Two pigtails (kuncir dua)
-        ctx.fillStyle = '#2A1D17';
-        ctx.beginPath();
-        ctx.ellipse(-78, -8, 24, 42, -0.35, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(78, -8, 24, 42, 0.35, 0, Math.PI * 2);
-        ctx.fill();
-        // Yellow hair ties
-        ctx.fillStyle = PALETTE.yellow;
-        ctx.beginPath();
-        ctx.arc(-64, -26, 9, 0, Math.PI * 2);
-        ctx.arc(64, -26, 9, 0, Math.PI * 2);
+        // Clean Neck
+        ctx.fillStyle = '#EBB992';
+        roundRect(-16, 48, 32, 24, 8);
         ctx.fill();
 
-        // Face circle
+        // Smooth Faceless Head Circle
         ctx.fillStyle = '#FCD5B5';
         ctx.beginPath();
-        ctx.arc(0, 0, 68, 0, Math.PI * 2);
+        ctx.arc(0, 0, 66, 0, Math.PI * 2);
         ctx.fill();
 
-        // Bangs
-        ctx.fillStyle = '#2A1D17';
+        // Subtle jaw/cheek lighting gradient for clean editorial depth (still 100% faceless)
+        const faceShade = ctx.createLinearGradient(-50, -40, 55, 55);
+        faceShade.addColorStop(0, 'rgba(255,255,255,0.18)');
+        faceShade.addColorStop(1, 'rgba(180,115,70,0.14)');
+        ctx.fillStyle = faceShade;
         ctx.beginPath();
-        ctx.arc(0, -10, 68, Math.PI, 0);
+        ctx.arc(0, 0, 66, 0, Math.PI * 2);
         ctx.fill();
 
-        // Dot eyes & pink cheeks
+        // Short Masculine Hair (clean sideburns & textured front fringe, NO pigtails)
         ctx.fillStyle = '#1E1B18';
-        const eyeR = wideEyes ? 9 : 6.5;
         ctx.beginPath();
-        ctx.arc(-24, 8, eyeR, 0, Math.PI * 2);
-        ctx.arc(24, 8, eyeR, 0, Math.PI * 2);
+        ctx.arc(0, -10, 67, Math.PI * 0.94, Math.PI * 2.06);
+        // Sideburns
+        ctx.lineTo(66, 10);
+        ctx.lineTo(57, 10);
+        ctx.lineTo(54, -14);
+        // Textured masculine bangs
+        ctx.lineTo(24, -8);
+        ctx.lineTo(8, -18);
+        ctx.lineTo(-14, -7);
+        ctx.lineTo(-34, -16);
+        ctx.lineTo(-54, -12);
+        ctx.lineTo(-57, 10);
+        ctx.lineTo(-66, 10);
+        ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+        // Classic Male Detective Fedora Hat
+        ctx.fillStyle = '#B89768';
         ctx.beginPath();
-        ctx.ellipse(-36, 22, 12, 7, 0, 0, Math.PI * 2);
-        ctx.ellipse(36, 22, 12, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -48, 88, 17, -0.04, 0, Math.PI * 2);
         ctx.fill();
 
-        // Cute smile
-        ctx.strokeStyle = '#7C2D12';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
+        // Hat crown with pinched top
+        ctx.fillStyle = '#C9A878';
         ctx.beginPath();
-        ctx.arc(0, 22, 12, 0.15 * Math.PI, 0.85 * Math.PI);
-        ctx.stroke();
+        ctx.moveTo(-54, -48);
+        ctx.quadraticCurveTo(-50, -96, -22, -96);
+        ctx.quadraticCurveTo(0, -88, 22, -96);
+        ctx.quadraticCurveTo(50, -96, 54, -48);
+        ctx.closePath();
+        ctx.fill();
 
-        // Detective hat
-        ctx.fillStyle = '#D4B483';
-        ctx.beginPath();
-        ctx.ellipse(0, -54, 82, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(0, -56, 52, Math.PI, 0);
-        ctx.fill();
-        ctx.fillStyle = '#8C6D46';
-        ctx.fillRect(-50, -62, 100, 10);
+        // Dark navy/brown hat ribbon band
+        ctx.fillStyle = '#2A1D17';
+        ctx.fillRect(-52, -60, 104, 12);
+
+        // Surprised / Alert Gesture Indicator (replaces facial wideEyes)
+        if (surprised) {
+          ctx.fillStyle = PALETTE.yellow;
+          roundRect(76, -68, 12, 34, 6);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(82, -22, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         ctx.restore();
 
         // Right arm holding golden magnifying glass
         ctx.save();
-        const gx = lerp(65, 36, raiseGlass);
-        const gy = lerp(85, -24, raiseGlass);
+        const gx = lerp(66, 38, raiseGlass);
+        const gy = lerp(85, -22, raiseGlass);
         ctx.translate(gx, gy);
         ctx.rotate(lerp(0.3, -0.25, raiseGlass));
 
-        // Handle
         ctx.fillStyle = '#78350F';
         roundRect(-7, 25, 14, 52, 6);
         ctx.fill();
-        // Golden rim
+
         ctx.strokeStyle = PALETTE.yellow;
         ctx.lineWidth = 10;
         ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
@@ -789,7 +822,7 @@
         ctx.arc(0, 0, 34, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        // Lens shine
+
         ctx.strokeStyle = 'rgba(255,255,255,0.75)';
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -800,7 +833,9 @@
         ctx.restore();
       }
 
-      // Chibi Runner Character (Bib 07 Red, Bib 12 Green, Bib 21 Gray Hoodie Si Tenang)
+      // =========================================================================
+      // FACELESS RUNNERS (Bib 07 Red, Bib 12 Green, Bib 21 Gray Hoodie Si Tenang)
+      // =========================================================================
       function drawRunner(x, y, scale = 1, config = {}) {
         const {
           shirt = PALETTE.red,
@@ -808,7 +843,6 @@
           hoodie = false,
           sitting = false,
           wince = false,
-          calmSmile = false,
           holdPhoneBack = false,
           extendPhone = false,
           holdBrokenShoe = false,
@@ -819,28 +853,24 @@
         ctx.translate(x, y);
         ctx.scale(scale, scale);
 
-        // Shadow
+        // Ground shadow
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
         ctx.beginPath();
         ctx.ellipse(0, sitting || reclining ? 145 : 195, reclining ? 135 : 95, 22, 0, 0, Math.PI * 2);
         ctx.fill();
 
         if (reclining) {
-          // Cushion under feet (S10)
           drawShadowBox(45, 85, 95, 48, 18, PALETTE.yellow);
-          // Legs propped up
           ctx.fillStyle = '#1E293B';
           roundRect(-20, 80, 115, 28, 12);
           ctx.fill();
         } else if (sitting) {
-          // Sitting legs (S02)
           ctx.fillStyle = '#1E293B';
           roundRect(-65, 105, 85, 28, 12);
           ctx.fill();
           roundRect(10, 95, 32, 52, 12);
           ctx.fill();
         } else {
-          // Standing legs
           ctx.fillStyle = '#1E293B';
           roundRect(-34, 128, 26, 65, 12);
           ctx.fill();
@@ -864,57 +894,57 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(bib, 0, torsoY + 48);
 
-        // Head
+        // FACELESS HEAD (Pure smooth skin + hair, ZERO eyes/mouth/cheeks)
         const headY = torsoY - 62;
+        ctx.save();
+        ctx.translate(0, headY);
+        if (wince) ctx.rotate(0.14); // Tilted head in discomfort
+
         ctx.fillStyle = '#FCD5B5';
         ctx.beginPath();
-        ctx.arc(0, headY, 64, 0, Math.PI * 2);
+        ctx.arc(0, 0, 64, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle editorial shading
+        const headShade = ctx.createLinearGradient(-45, -45, 50, 50);
+        headShade.addColorStop(0, 'rgba(255,255,255,0.16)');
+        headShade.addColorStop(1, 'rgba(180,115,70,0.14)');
+        ctx.fillStyle = headShade;
+        ctx.beginPath();
+        ctx.arc(0, 0, 64, 0, Math.PI * 2);
         ctx.fill();
 
         if (hoodie) {
           ctx.strokeStyle = '#64748B';
           ctx.lineWidth = 14;
           ctx.beginPath();
-          ctx.arc(0, headY, 66, 0.85 * Math.PI, 2.15 * Math.PI);
+          ctx.arc(0, 0, 66, 0.85 * Math.PI, 2.15 * Math.PI);
           ctx.stroke();
         }
 
-        // Hair
+        // Short neat hair (100% faceless)
         ctx.fillStyle = '#1E1B18';
         ctx.beginPath();
-        ctx.arc(0, headY - 12, 62, Math.PI, 0);
+        ctx.arc(0, -10, 63, Math.PI * 0.96, Math.PI * 2.04);
+        ctx.lineTo(54, -10);
+        ctx.lineTo(15, -18);
+        ctx.lineTo(-18, -10);
+        ctx.lineTo(-54, -12);
+        ctx.closePath();
         ctx.fill();
 
-        // Eyes & Expression
-        if (wince) {
-          ctx.strokeStyle = '#1E1B18';
+        ctx.restore();
+
+        // Body language cue for Runner 1 wincing (pain lines near calf + clutching arm)
+        if (wince && sitting) {
+          ctx.strokeStyle = PALETTE.red;
           ctx.lineWidth = 5;
-          // > < eyes
+          ctx.lineCap = 'round';
+          const pulse = Math.sin(currentTime * 10) * 4;
           ctx.beginPath();
-          ctx.moveTo(-32, headY); ctx.lineTo(-18, headY + 8); ctx.lineTo(-32, headY + 16);
-          ctx.moveTo(32, headY); ctx.lineTo(18, headY + 8); ctx.lineTo(32, headY + 16);
-          ctx.stroke();
-          // Wavy mouth
-          ctx.beginPath();
-          ctx.arc(0, headY + 34, 12, Math.PI, 0);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = '#1E1B18';
-          ctx.beginPath();
-          ctx.arc(-22, headY + 6, 6.5, 0, Math.PI * 2);
-          ctx.arc(22, headY + 6, 6.5, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = 'rgba(244, 114, 182, 0.42)';
-          ctx.beginPath();
-          ctx.ellipse(-34, headY + 20, 11, 6, 0, 0, Math.PI * 2);
-          ctx.ellipse(34, headY + 20, 11, 6, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = '#7C2D12';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(0, headY + 20, calmSmile ? 14 : 11, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.moveTo(-48, 82 - pulse); ctx.lineTo(-62, 68 - pulse);
+          ctx.moveTo(-25, 78 - pulse); ctx.lineTo(-28, 60 - pulse);
+          ctx.moveTo(-4, 84 - pulse);  ctx.lineTo(8, 68 - pulse);
           ctx.stroke();
         }
 
@@ -923,7 +953,6 @@
           const px = extendPhone ? -78 : 0;
           const py = extendPhone ? torsoY + 18 : torsoY + 38;
           if (extendPhone) {
-            // Purple glow leaking from behind phone in S07
             const glow = ctx.createRadialGradient(px, py, 10, px, py, 95);
             glow.addColorStop(0, 'rgba(162, 89, 255, 0.78)');
             glow.addColorStop(1, 'rgba(162, 89, 255, 0)');
@@ -933,7 +962,6 @@
             ctx.fill();
           }
           drawShadowBox(px - 24, py - 42, 48, 84, 10, '#1E293B', '#475569', 3, 14, 6);
-          // Camera module on back of phone
           ctx.fillStyle = '#0F172A';
           roundRect(px - 18, py - 35, 18, 24, 5);
           ctx.fill();
@@ -952,7 +980,6 @@
           ctx.fillStyle = '#10B981';
           roundRect(-36, -18, 72, 32, 12);
           ctx.fill();
-          // Flapping sole
           ctx.save();
           ctx.translate(32, 14);
           ctx.rotate(0.25 + Math.sin(currentTime * 9) * 0.18);
@@ -966,7 +993,6 @@
         ctx.restore();
       }
 
-      // Evidence Icons for S06 & S09
       function drawEvidenceIcon(type, cx, cy, size = 1) {
         ctx.save();
         ctx.translate(cx, cy);
@@ -1009,7 +1035,6 @@
             ctx.lineTo(20, ly);
             ctx.stroke();
           });
-          // Checkmark
           ctx.strokeStyle = PALETTE.green;
           ctx.lineWidth = 5;
           ctx.beginPath();
@@ -1040,7 +1065,6 @@
         const pw = 450;
         const ph = 860;
 
-        // Purple outer aura
         const aura = ctx.createRadialGradient(0, 0, 120, 0, 0, 460 + glowPulse * 30);
         aura.addColorStop(0, 'rgba(162, 89, 255, 0.65)');
         aura.addColorStop(1, 'rgba(162, 89, 255, 0)');
@@ -1049,10 +1073,8 @@
         ctx.arc(0, 0, 480, 0, Math.PI * 2);
         ctx.fill();
 
-        // Phone bezel
         drawShadowBox(-pw / 2, -ph / 2, pw, ph, 46, '#0F172A', '#A259FF', 6, 36, 18);
 
-        // Inner screen clip (NO status bar, NO affiliate banner per PDF QC rules!)
         const sx = -pw / 2 + 16;
         const sy = -ph / 2 + 16;
         const sw = pw - 32;
@@ -1061,18 +1083,15 @@
         roundRect(sx, sy, sw, sh, 34);
         ctx.clip();
 
-        // Dark teal page background (#08303F)
         ctx.fillStyle = PALETTE.tealDark;
         ctx.fillRect(sx, sy, sw, sh);
 
-        // Top Warm Hero Banner (Maraton Belajar Ngaji 14 Hari)
         const heroGrad = ctx.createLinearGradient(sx, sy, sx + sw, sy + 275);
         heroGrad.addColorStop(0, '#EA580C');
         heroGrad.addColorStop(1, '#F59E0B');
         ctx.fillStyle = heroGrad;
         ctx.fillRect(sx, sy, sw, 275);
 
-        // Banner Headline
         ctx.fillStyle = '#FEF08A';
         ctx.font = '900 28px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'left';
@@ -1080,7 +1099,6 @@
         ctx.fillText('Belajar Ngaji', sx + 24, sy + 76);
         ctx.fillText('14 Hari', sx + 24, sy + 108);
 
-        // Red ribbon badge: SPESIAL HARI PAHLAWAN
         ctx.fillStyle = '#DC2626';
         roundRect(sx + 22, sy + 118, 195, 22, 5);
         ctx.fill();
@@ -1088,7 +1106,6 @@
         ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('SPESIAL HARI PAHLAWAN', sx + 30, sy + 133);
 
-        // Prize Pill: Rp 2.000.000
         ctx.fillStyle = '#B91C1C';
         roundRect(sx + 20, sy + 148, 210, 52, 12);
         ctx.fill();
@@ -1096,12 +1113,10 @@
         ctx.font = '900 30px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('Rp 2.000.000', sx + 30, sy + 184);
 
-        // Tagline
         ctx.fillStyle = '#1E1B18';
         ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('"Belajar Ngaji, Mulai dari HP kamu"', sx + 24, sy + 218);
 
-        // Right White Schedule Card inside Banner
         drawShadowBox(sx + 238, sy + 64, 166, 114, 10, '#FFFFFF', null, 0, 8, 4);
         ctx.fillStyle = '#DC2626';
         ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
@@ -1116,7 +1131,6 @@
         ctx.font = '800 10.5px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('1 Des – 14 Des 2026', sx + 246, sy + 142);
 
-        // White Progress Card ("Segera dimulai")
         drawShadowBox(sx + 20, sy + 232, sw - 40, 74, 14, '#FFFFFF', null, 0, 10, 5);
         ctx.fillStyle = PALETTE.purple;
         ctx.beginPath();
@@ -1129,7 +1143,6 @@
         ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('Segera dimulai', sx + 38, sy + 294);
 
-        // Purple Tabs Bar: Detail | Misi | Leaderboard
         ctx.fillStyle = '#9353D3';
         ctx.fillRect(sx, sy + 322, sw, 46);
         ctx.fillStyle = '#FFFFFF';
@@ -1139,11 +1152,9 @@
         ctx.fillStyle = 'rgba(255,255,255,0.75)';
         ctx.fillText('Misi', sx + sw * 0.50, sy + 350);
         ctx.fillText('Leaderboard', sx + sw * 0.82, sy + 350);
-        // Active underline under Detail
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(sx + 14, sy + 364, sw * 0.30, 4);
 
-        // Info Callout Box
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
         roundRect(sx + 18, sy + 384, sw - 36, 76, 12);
         ctx.fill();
@@ -1154,13 +1165,11 @@
         ctx.fillText('digunakan untuk mengaktifkan paket belajar', sx + 34, sy + 430);
         ctx.fillText('ngaji dan produk yang didapatkan.', sx + 34, sy + 448);
 
-        // Section Heading
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '900 20px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('MARATON BELAJAR NGAJI 14', sx + 20, sy + 496);
         ctx.fillText('HARI: Spesial Hari Pahlawan', sx + 20, sy + 522);
 
-        // Dates rows
         ctx.fillStyle = '#F8FAFC';
         ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('📅  06 Nov 2026 – 30 Nov 2026', sx + 22, sy + 562);
@@ -1175,7 +1184,6 @@
         ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('      Periode Maraton', sx + 22, sy + 634);
 
-        // Bottom Purple CTA Button: Gabung sekarang
         ctx.fillStyle = PALETTE.purple;
         roundRect(sx + 20, sy + sh - 86, sw - 40, 56, 14);
         ctx.fill();
@@ -1188,7 +1196,6 @@
         ctx.restore();
       }
 
-      // Clean Scannable-Style Vector QR Card (S11: 30% width, centered at 50-68% height, 4-module white quiet zone)
       function drawQrCard(cx, cy, size, scale = 1) {
         if (scale <= 0.01) return;
         ctx.save();
@@ -1206,7 +1213,6 @@
         if (customQrImage) {
           ctx.drawImage(customQrImage, qx, qy, innerSize, innerSize);
         } else {
-          // Crisp 21x21 high-contrast vector QR matrix with 3 finder patterns
           const modules = 21;
           const cell = innerSize / modules;
           ctx.fillStyle = '#000000';
@@ -1219,7 +1225,6 @@
           for (let r = 0; r < modules; r++) {
             for (let c = 0; c < modules; c++) {
               if (isFinder(r, c)) continue;
-              // Deterministic pseudo-random data modules
               const hash = Math.sin(r * 31.7 + c * 17.3 + 4.2);
               if (hash > 0.05 || (r === 6 && c % 2 === 0) || (c === 6 && r % 2 === 0)) {
                 ctx.fillRect(qx + c * cell, qy + r * cell, Math.ceil(cell), Math.ceil(cell));
@@ -1227,7 +1232,6 @@
             }
           }
 
-          // Draw 3 Finder Squares
           const drawFinder = (fr, fc) => {
             const fx = qx + fc * cell;
             const fy = qy + fr * cell;
@@ -1243,7 +1247,6 @@
           drawFinder(modules - 7, 0);
         }
 
-        // Bottom label inside card
         ctx.fillStyle = '#0F172A';
         ctx.font = '900 24px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'center';
@@ -1253,13 +1256,10 @@
         ctx.restore();
       }
 
-      // Top Header Bumper & Safe-Zone Kinetic Subtitle Overlay
       function drawHeaderAndSubtitles(shot, localT, shotDur) {
-        // Top Header (y: 135-235px, inside top 15% safe layout)
         ctx.save();
         drawTagPill(W / 2, 145, 'EPS 02. LARI DARI LELAH', 'rgba(15, 23, 42, 0.88)', PALETTE.yellow, 24, 1);
 
-        // Kinetic Subtitle Zone at 77-83% height (y: 1490-1610px, max 2 lines, clears IG bottom 20% UI)
         const subAlpha = clamp(localT / 0.22) * clamp((shotDur - localT) / 0.18 + 0.35);
         if (shot.sub && shot.sub.length) {
           ctx.globalAlpha = subAlpha;
@@ -1285,7 +1285,6 @@
       function renderScene(t) {
         ctx.clearRect(0, 0, W, H);
 
-        // Find active shot
         let shot = SHOTS[SHOTS.length - 1];
         for (const s of SHOTS) {
           if (t >= s.start && t < s.end) {
@@ -1296,16 +1295,12 @@
         const localT = t - shot.start;
         const shotDur = shot.end - shot.start;
 
-        // ============================================================
-        // S01 (0-6s): Cork Board + 3 Polaroids + Red Strings + Detective
-        // ============================================================
+        // S01 (0-6s)
         if (shot.id === 'S01') {
           drawCorkBoard(0);
 
-          // Top Case Tag
           drawTagPill(W / 2, 240, 'KASUS #14: SIAPA YANG TIDAK PEGAL?', PALETTE.yellow, '#0F172A', 30, popOvershoot(localT, 0.05));
 
-          // 3 Runner Polaroids
           const p1Scale = popOvershoot(localT, 0.15);
           const p2Scale = popOvershoot(localT, 0.30);
           const p3Scale = popOvershoot(localT, 0.45);
@@ -1319,17 +1314,14 @@
           }, p2Scale);
 
           drawPolaroid(830, 525, 230, 275, 6, 'PELARI 21', (cx, cy) => {
-            drawRunner(cx, cy - 15, 0.48, { shirt: '#94A3B8', bib: '21', hoodie: true, calmSmile: true });
+            drawRunner(cx, cy - 15, 0.48, { shirt: '#94A3B8', bib: '21', hoodie: true });
           }, p3Scale);
 
-          // Red Strings (1-4s line-draw)
           const strProg = clamp((localT - 1.0) / 2.2);
           drawRedString(250, 650, 540, 880, strProg, t * 2.5);
           drawRedString(540, 625, 540, 880, strProg, t * 2.5 + 1);
           drawRedString(830, 655, 540, 880, strProg, t * 2.5 + 2);
 
-          // Center Mystery Card with '?' Silhouette
-          const cardScale = popOvershoot(localT, 0.6);
           drawShadowBox(375, 795, 330, 260, 18, '#0F172A', PALETTE.yellow, 5, 26, 12);
           ctx.fillStyle = PALETTE.yellow;
           ctx.font = '900 135px "Plus Jakarta Sans", sans-serif';
@@ -1337,36 +1329,30 @@
           ctx.textBaseline = 'middle';
           ctx.fillText('?', 540, 928);
 
-          // Yellow Sticky Notes pop-in (0-1s)
           drawStickyNote(835, 860, 220, 165, 7, ['RAHASIANYA?'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 0.55));
           drawStickyNote(810, 1105, 210, 145, -5, ['14 HARI', 'NON-STOP'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 0.85));
 
-          // Detective Cilik bottom-left raising magnifying glass (4-6s)
           const raise = easeOutCubic((localT - 4.0) / 1.2);
-          drawDetective(270, 1180, 1.35, { raiseGlass: raise });
+          drawDetective(270, 1180, 1.35, { raiseGlass: raise, thinking: raise < 0.5 });
         }
 
-        // ============================================================
-        // S02 (6-14s): Tebakan 1: Pemanasan -> BUKAN ITU
-        // ============================================================
+        // S02 (6-14s)
         else if (shot.id === 'S02') {
           drawCorkBoard(0.42);
           drawPolaroid(540, 410, 210, 245, -4, 'TERSANGKA 07', (cx, cy) => {
             drawRunner(cx, cy - 12, 0.44, { shirt: PALETTE.red, bib: '07', wince: true });
           }, 1);
 
-          // Red Tag
           drawTagPill(W / 2, 245, 'SUDAH PEMANASAN, TETAP PEGAL', PALETTE.red, '#FFFFFF', 31, popOvershoot(localT, 0.1));
-
-          // Blank thought sticky pop-in (2-5s)
           drawStickyNote(790, 620, 220, 155, 6, ['15 MENIT', 'STRETCHING'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 2.0));
 
-          // Characters: Detective + Sitting Wincing Runner 1
-          drawDetective(280, 960, 1.25, { headTilt: localT > 5 ? Math.sin(localT * 12) * 8 : 6, raiseGlass: 0.4 });
+          drawDetective(280, 960, 1.25, {
+            headTilt: localT > 5 ? Math.sin(localT * 12) * 8 : 6,
+            raiseGlass: 0.4,
+            thinking: localT < 4.5
+          });
           drawRunner(690, 980, 1.35, { shirt: PALETTE.red, bib: '07', sitting: true, wince: true });
 
-          // Guess Card: TEBAKAN 1: PEMANASAN + Strikethrough + Stamp BUKAN ITU
-          const cScale = popOvershoot(localT, 0.4);
           drawShadowBox(210, 1215, 660, 175, 18, '#0F172A', '#475569', 3);
           ctx.fillStyle = '#FFFFFF';
           ctx.font = '900 40px "Plus Jakarta Sans", sans-serif';
@@ -1374,7 +1360,6 @@
           ctx.textBaseline = 'middle';
           ctx.fillText('TEBAKAN 1: PEMANASAN', 540, 1302);
 
-          // Strikethrough line at 4.5s
           const strikeP = clamp((localT - 4.5) / 0.35);
           if (strikeP > 0) {
             ctx.strokeStyle = PALETTE.red;
@@ -1389,9 +1374,7 @@
           }
         }
 
-        // ============================================================
-        // S03 (14-22s): Tebakan 2: Sepatu -> BUKAN ITU
-        // ============================================================
+        // S03 (14-22s)
         else if (shot.id === 'S03') {
           drawCorkBoard(0.42);
           drawPolaroid(540, 410, 210, 245, 4, 'TERSANGKA 12', (cx, cy) => {
@@ -1402,7 +1385,10 @@
           drawStickyNote(805, 620, 210, 150, -6, ['SOL LEPAS', 'HARI KE-9'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 1.8));
 
           const detX = lerp(240, 340, easeOutCubic((localT - 2.0) / 1.5));
-          drawDetective(detX, 960, 1.25, { raiseGlass: clamp((localT - 2.0) / 1.2), headTilt: localT > 5 ? Math.sin(localT * 12) * 8 : 0 });
+          drawDetective(detX, 960, 1.25, {
+            raiseGlass: clamp((localT - 2.0) / 1.2),
+            headTilt: localT > 5 ? Math.sin(localT * 12) * 8 : 0
+          });
           drawRunner(700, 960, 1.32, { shirt: '#2E9E5B', bib: '12', holdBrokenShoe: true, wince: localT > 4.5 });
 
           drawShadowBox(210, 1215, 660, 175, 18, '#0F172A', '#475569', 3);
@@ -1426,22 +1412,17 @@
           }
         }
 
-        // ============================================================
-        // S04 (22-30s): Pelari 3 (Si Tenang) in Cone of Light + No Footprint
-        // ============================================================
+        // S04 (22-30s)
         else if (shot.id === 'S04') {
           drawCorkBoard(0.35);
 
-          // Top Header & Yellow Tag
           drawTagPill(260, 240, 'PELARI 3', '#0F172A', '#FFFFFF', 30, 1);
           drawTagPill(695, 240, 'HARI KE-14, MASIH SEGAR', PALETTE.yellow, '#0F172A', 28, popOvershoot(localT, 0.2));
 
-          // Hanging Bulb + Warm Spotlight Cone (Only for Pelari 3 per Rule #4!)
           const swing = localT < 2.2 ? Math.sin(localT * 4.5) * 0.08 * (1 - localT / 2.2) : 0;
           ctx.save();
           ctx.translate(580, 300);
           ctx.rotate(swing);
-          // Cone of warm light
           const cone = ctx.createLinearGradient(0, 40, 0, 960);
           cone.addColorStop(0, 'rgba(246, 194, 27, 0.42)');
           cone.addColorStop(1, 'rgba(246, 194, 27, 0.03)');
@@ -1454,7 +1435,6 @@
           ctx.closePath();
           ctx.fill();
 
-          // Bulb fixture
           ctx.strokeStyle = '#0F172A';
           ctx.lineWidth = 5;
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 42); ctx.stroke();
@@ -1462,22 +1442,18 @@
           ctx.beginPath(); ctx.arc(0, 48, 22, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
 
-          // Si Tenang (Bib 21, Gray Hoodie, holding phone BACK facing viewer)
           drawRunner(580, 960, 1.38, {
             shirt: '#94A3B8',
             bib: '21',
             hoodie: true,
-            calmSmile: localT > 2.2,
             holdPhoneBack: true
           });
 
-          // Footprint Polaroid with Red Cross + Board Card "JEJAK KAKI: TIDAK ADA"
           drawPolaroid(835, 535, 225, 275, 5, 'JEJAK KAKI', (cx, cy) => {
             ctx.fillStyle = '#94A3B8';
             ctx.beginPath();
             ctx.ellipse(cx, cy, 24, 46, -0.2, 0, Math.PI * 2);
             ctx.fill();
-            // Red X
             ctx.strokeStyle = PALETTE.red;
             ctx.lineWidth = 10;
             ctx.beginPath();
@@ -1489,37 +1465,30 @@
           drawTagPill(815, 725, 'JEJAK KAKI: TIDAK ADA', PALETTE.red, '#FFFFFF', 22, popOvershoot(localT, 1.2));
           drawStickyNote(230, 450, 210, 150, -7, ['TEBAKANMU?'], PALETTE.yellow, '#0F172A', popOvershoot(localT, 0.4));
 
-          // Detective peeking from left (5-8s)
           const detPeek = lerp(-120, 230, easeOutCubic((localT - 4.8) / 1.0));
           drawDetective(detPeek, 1030, 1.22, { raiseGlass: 0.85 });
         }
 
-        // ============================================================
-        // S05 (30-38s): Cartoon CCTV Monitor (Empty Track)
-        // ============================================================
+        // S05 (30-38s)
         else if (shot.id === 'S05') {
           ctx.fillStyle = '#0B1324';
           ctx.fillRect(0, 0, W, H);
 
           drawTagPill(W / 2, 245, 'TIDAK ADA REKAMAN', PALETTE.red, '#FFFFFF', 34, popOvershoot(localT, 0.2));
 
-          // CCTV Monitor Frame
           const mx = 110, my = 330, mw = 860, mh = 560;
           drawShadowBox(mx, my, mw, mh, 28, '#1E293B', '#475569', 8, 30, 16);
 
-          // Screen area
           const sx = mx + 28, sy = my + 28, sw = mw - 56, sh = mh - 86;
           ctx.save();
           roundRect(sx, sy, sw, sh, 14);
           ctx.clip();
 
-          // Flicker on (0-2s)
           const flicker = localT < 1.5 ? (Math.sin(localT * 45) > 0 ? 0.95 : 0.35) : 1;
           ctx.globalAlpha = flicker;
           ctx.fillStyle = '#0D2622';
           ctx.fillRect(sx, sy, sw, sh);
 
-          // Empty running track lanes
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
           ctx.lineWidth = 4;
           for (let i = 0; i < 5; i++) {
@@ -1530,7 +1499,6 @@
             ctx.stroke();
           }
 
-          // Dry leaf blowing across empty track (2-6s)
           const leafProg = clamp((localT - 1.8) / 4.2);
           if (leafProg > 0 && leafProg < 1) {
             const lx = lerp(sx - 30, sx + sw + 30, leafProg);
@@ -1545,14 +1513,12 @@
             ctx.restore();
           }
 
-          // Rolling CCTV Scanlines
           ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
           const scanOffset = (t * 80) % 16;
           for (let y = sy + scanOffset; y < sy + sh; y += 16) {
             ctx.fillRect(sx, y, sw, 4);
           }
 
-          // REC dot & blank timestamp strip
           if (Math.floor(t * 2) % 2 === 0) {
             ctx.fillStyle = PALETTE.red;
             ctx.beginPath();
@@ -1570,13 +1536,10 @@
           ctx.fillText('-- : -- : --   [NO MOTION DETECTED]', sx + 24, sy + sh - 16);
           ctx.restore();
 
-          // Detective squinting & eyes widening at 6-8s
-          drawDetective(540, 1170, 1.38, { raiseGlass: 0.9, wideEyes: localT >= 6.0 });
+          drawDetective(540, 1170, 1.38, { raiseGlass: 0.9, surprised: localT >= 6.0, headTilt: localT >= 6.0 ? -7 : 0 });
         }
 
-        // ============================================================
-        // S06 (38-47s): 4 Evidence Polaroids (A-D) + Red Strings + Question Card
-        // ============================================================
+        // S06 (38-47s)
         else if (shot.id === 'S06') {
           drawCorkBoard(0);
 
@@ -1589,7 +1552,6 @@
             { x: 835, y: 1115, rot: -5, label: 'BUKTI D', icon: 'trophy', delay: 1.0 }
           ];
 
-          // Red strings draw from 4 polaroids to center card (1.3-5.5s)
           const strP = clamp((localT - 1.3) / 3.2);
           items.forEach((it, idx) => {
             drawRedString(it.x, it.y, 540, 810, strP, t * 3 + idx);
@@ -1602,7 +1564,6 @@
             }, sc);
           });
 
-          // Center Mystery Card vibrating at 6-9s
           const shake = localT >= 6.0 ? Math.sin(localT * 42) * 8 : 0;
           const pulse = localT >= 6.0 ? 1 + Math.sin(localT * 16) * 0.05 : 1;
           ctx.save();
@@ -1617,13 +1578,10 @@
           ctx.restore();
         }
 
-        // ============================================================
-        // S07 (47-54s): Bridge — Detective & Si Tenang Extending Phone (Back Facing)
-        // ============================================================
+        // S07 (47-54s)
         else if (shot.id === 'S07') {
           drawCorkBoard(0.28);
 
-          // Glowing & vibrating RAHASIANYA? card behind them
           const shake = Math.sin(localT * 36) * 6;
           drawShadowBox(350 + shake, 360, 380, 175, 18, '#0F172A', PALETTE.yellow, 5);
           ctx.fillStyle = PALETTE.yellow;
@@ -1632,33 +1590,26 @@
           ctx.textBaseline = 'middle';
           ctx.fillText('RAHASIANYA?', 540 + shake, 448);
 
-          // Dialogue bubbles
           drawTagPill(300, 640, '"KAMU LATIHAN DI MANA?"', '#FFFFFF', '#0F172A', 24, popOvershoot(localT, 0.3));
           drawTagPill(740, 725, '"BOLEH LIHAT?"', PALETTE.yellow, '#0F172A', 26, popOvershoot(localT, 2.4));
 
-          // Detective (tilts head 0-2s, eyes sparkle 5-7s)
           drawDetective(310, 1020, 1.35, {
             headTilt: localT < 2.5 ? -10 : 0,
             raiseGlass: 0.35,
-            wideEyes: localT >= 5.0
+            surprised: localT >= 5.0
           });
 
-          // Si Tenang extending phone with BACK facing viewer + purple glow leak
           drawRunner(745, 1015, 1.38, {
             shirt: '#94A3B8',
             bib: '21',
             hoodie: true,
-            calmSmile: true,
             holdPhoneBack: true,
             extendPhone: localT >= 2.0
           });
         }
 
-        // ============================================================
-        // S08 (54-62s): TWIST! Card Flip -> Real Qara'a Mockup + TERPECAHKAN
-        // ============================================================
+        // S08 (54-62s)
         else if (shot.id === 'S08') {
-          // Dark Teal Background (#08303F) with Purple Glow (#A259FF)
           ctx.fillStyle = PALETTE.tealDark;
           ctx.fillRect(0, 0, W, H);
 
@@ -1668,11 +1619,9 @@
           ctx.fillStyle = bgGlow;
           ctx.fillRect(0, 0, W, H);
 
-          // Red strings ending at the phone
           drawRedString(120, 320, 340, 760, 1, t * 2);
           drawRedString(960, 320, 740, 760, 1, t * 2 + 1);
 
-          // 3D Horizontal Card Flip (0-1.6s)
           const flipP = clamp(localT / 1.5);
           const floatY = localT > 2.0 ? Math.sin((localT - 2.0) * 3.5) * 6 : 0;
 
@@ -1697,15 +1646,12 @@
             ctx.restore();
           }
 
-          // Green Stamp TERPECAHKAN (#3DB56B)
           if (localT >= 1.6) {
             drawStamp(W / 2, 1325, 'TERPECAHKAN', PALETTE.green, -6, popOvershoot(localT, 1.6, 0.28));
           }
         }
 
-        // ============================================================
-        // S09 (62-69s): 2x2 Grid of 4 Evidence Cards Flipping to Qara'a Features
-        // ============================================================
+        // S09 (62-69s)
         else if (shot.id === 'S09') {
           ctx.fillStyle = PALETTE.tealDark;
           ctx.fillRect(0, 0, W, H);
@@ -1749,42 +1695,33 @@
             ctx.restore();
           });
 
-          // Detective pointing & thumbs up at 5-7s
           drawDetective(265, 1210, 1.22, {
             raiseGlass: localT < 5.0 ? 0.85 : 0.2,
             thumbsUp: localT >= 5.0
           });
         }
 
-        // ============================================================
-        // S10 (69-75s): Warm Amber Relief — "KAKI PEGAL. HATI TENANG."
-        // ============================================================
+        // S10 (69-75s)
         else if (shot.id === 'S10') {
           drawCorkBoard(0.35);
 
-          // Warm amber glow overlay
           const amber = ctx.createRadialGradient(W / 2, 780, 100, W / 2, 780, 820);
           amber.addColorStop(0, 'rgba(251, 191, 36, 0.34)');
           amber.addColorStop(1, 'rgba(15, 23, 42, 0.45)');
           ctx.fillStyle = amber;
           ctx.fillRect(0, 0, W, H);
 
-          // Kinetic 3-Word Punch
           drawTagPill(W / 2, 310, 'KAKI PEGAL.', '#0F172A', '#FFFFFF', 46, popOvershoot(localT, 0.2));
           drawTagPill(W / 2, 420, 'HATI TENANG.', PALETTE.yellow, '#0F172A', 48, popOvershoot(localT, 1.4));
 
-          // Si Tenang & Detective smiling warmly behind
-          drawRunner(380, 780, 1.15, { shirt: '#94A3B8', bib: '21', hoodie: true, calmSmile: true });
-          drawDetective(700, 800, 1.12, { raiseGlass: 0.15 });
+          drawRunner(380, 780, 1.15, { shirt: '#94A3B8', bib: '21', hoodie: true });
+          drawDetective(700, 800, 1.12, { raiseGlass: 0.15, thumbsUp: true });
 
-          // Pelari 1 & 2 reclining comfortably with feet propped on cushions, phones back-facing
-          drawRunner(290, 1140, 1.12, { shirt: PALETTE.red, bib: '07', reclining: true, calmSmile: true, holdPhoneBack: true });
-          drawRunner(760, 1140, 1.12, { shirt: '#2E9E5B', bib: '12', reclining: true, calmSmile: true, holdPhoneBack: true });
+          drawRunner(290, 1140, 1.12, { shirt: PALETTE.red, bib: '07', reclining: true, holdPhoneBack: true });
+          drawRunner(760, 1140, 1.12, { shirt: '#2E9E5B', bib: '12', reclining: true, holdPhoneBack: true });
         }
 
-        // ============================================================
-        // S11 (75-83s): Prize Pool Rp2 Juta + Static QR Card (79-83s)
-        // ============================================================
+        // S11 (75-83s)
         else if (shot.id === 'S11') {
           const grad = ctx.createLinearGradient(0, 0, 0, H);
           grad.addColorStop(0, '#1E1035');
@@ -1793,19 +1730,16 @@
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, W, H);
 
-          // Prize Header
           drawTagPill(W / 2, 245, 'TOTAL HADIAH Rp2.000.000', PALETTE.yellow, '#0F172A', 34, popOvershoot(localT, 0.1));
           drawTagPill(W / 2, 325, 'PEMENANG SEBELUMNYA TIDAK IKUT', 'rgba(255,255,255,0.12)', '#E2E8F0', 21, popOvershoot(localT, 0.35));
 
-          // Left Phone Mockup sliding in (0-1.5s)
           const phoneX = lerp(-240, 295, easeOutCubic(localT / 1.4));
           drawQaraaMockup(phoneX, 740, 0.62, 0.3);
 
-          // Right Stacked Trophies (Gold, Silver, Bronze) pop-in (1.5-4s)
           const prizes = [
-            { y: 515, rank: 'JUARA 1', amount: 'Rp1 JUTA',   color: '#F6C21B', delay: 1.5 },
-            { y: 665, rank: 'JUARA 2', amount: 'Rp600 RB',   color: '#CBD5E1', delay: 2.0 },
-            { y: 815, rank: 'JUARA 3', amount: 'Rp400 RB',   color: '#D97706', delay: 2.5 }
+            { y: 515, rank: 'JUARA 1', amount: 'Rp1 JUTA', color: '#F6C21B', delay: 1.5 },
+            { y: 665, rank: 'JUARA 2', amount: 'Rp600 RB', color: '#CBD5E1', delay: 2.0 },
+            { y: 815, rank: 'JUARA 3', amount: 'Rp400 RB', color: '#D97706', delay: 2.5 }
           ];
 
           prizes.forEach((pr) => {
@@ -1816,7 +1750,6 @@
             ctx.scale(sc, sc);
             drawShadowBox(-210, -56, 420, 112, 18, 'rgba(15, 23, 42, 0.88)', pr.color, 3.5, 16, 8);
 
-            // Trophy badge
             ctx.fillStyle = pr.color;
             ctx.beginPath();
             ctx.arc(-145, 0, 32, 0, Math.PI * 2);
@@ -1838,21 +1771,17 @@
             ctx.restore();
           });
 
-          // QR Card centered at ~58% height (y = 1135px), pop-in at 4.0s (79s), 100% STATIC until 83s!
           const qrScale = localT >= 4.0 ? Math.min(1, popOvershoot(localT, 4.0, 0.25)) : 0;
           if (qrScale > 0) {
             drawQrCard(540, 1145, 330, localT >= 4.3 ? 1 : qrScale);
           }
 
-          // Detective waving at bottom-left corner
           drawDetective(185, 1245, 1.05, { wave: true });
         }
 
-        // Draw unified top header + kinetic subtitle bar
         drawHeaderAndSubtitles(shot, localT, shotDur);
       }
 
-      // Update UI Scrubber & Shot Indicators
       function updateUI() {
         scrubber.value = currentTime.toFixed(2);
         timeLabel.textContent = `${currentTime.toFixed(1)}s / ${TOTAL_DURATION.toFixed(1)}s`;
@@ -1872,7 +1801,6 @@
         });
       }
 
-      // Main Animation Loop
       function tick(ts) {
         if (!lastTimestamp) lastTimestamp = ts;
         const dt = (ts - lastTimestamp) / 1000;
@@ -1898,7 +1826,6 @@
         requestAnimationFrame(tick);
       }
 
-      // Canvas MediaRecorder Setup
       function startRecordingAndPlay() {
         if (recordedBlobUrl) {
           URL.revokeObjectURL(recordedBlobUrl);
@@ -1968,7 +1895,6 @@
         }
       }
 
-      // Event Listeners
       btnRecordPlay.addEventListener('click', startRecordingAndPlay);
 
       btnPause.addEventListener('click', () => {
@@ -1991,7 +1917,7 @@
       });
 
       btnSpeed.addEventListener('click', () => {
-        if (isRecording) return; // Keep 1x during recording for accurate 83s export
+        if (isRecording) return;
         playbackRate = playbackRate === 1 ? 2 : playbackRate === 2 ? 4 : 1;
         btnSpeed.textContent = `${playbackRate}x`;
       });
@@ -2007,16 +1933,16 @@
         if (!recordedBlobUrl) return;
         const a = document.createElement('a');
         a.href = recordedBlobUrl;
-        a.download = `Eps02-Lari-Dari-Lelah-1080x1920.${recordedExt}`;
+        a.download = `Eps02-Lari-Dari-Lelah-Faceless-1080x1920.${recordedExt}`;
         document.body.appendChild(a);
         a.click();
         a.remove();
       });
 
-      // Initial Frame Render
       updateUI();
       renderScene(0);
     })();
   </script>
 </body>
 </html>
+
