@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beasiswa Marathon Qur'an 14 Hari — Qara'a Motion Graphic (9:16)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #0f071c;
+      --purple-deep: #240b44;
+      --purple-mid: #3a146b;
+      --gold: #facc15;
+      --gold-light: #fef08a;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--white);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    /* Wrapper Responsif 9:16 */
+    .stage-wrapper {
+      position: relative;
+      height: calc(100vh - 96px);
+      max-height: 860px;
+      aspect-ratio: 9 / 16;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(250, 204, 21, 0.25);
+      background: var(--purple-deep);
+    }
+
+    canvas#videoCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Overlay Start Screen (Diperlukan Browser untuk mengizinkan Web Audio API) */
+    .overlay-start {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 6, 38, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      z-index: 20;
+      transition: opacity 0.35s ease;
+    }
+
+    .overlay-start.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .badge-preview {
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .overlay-start h2 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .overlay-start p {
+      font-size: 13px;
+      color: #d8b4fe;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #1e0836;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(250, 204, 21, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(250, 204, 21, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Indikator REC di pojok */
+    .rec-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .rec-badge.active {
+      opacity: 1;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    /* Control Bar Bawah */
+    .controls-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      min-height: 46px;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    #btnDownload {
+      display: none;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
+    }
+
+    #btnDownload.visible {
+      display: inline-flex;
+      animation: popBtn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popBtn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: #c084fc;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage-wrapper">
+    <!-- Canvas 1080x1920 Full HD Vertical -->
+    <canvas id="videoCanvas" width="1080" height="1920"></canvas>
+
+    <!-- Indikator Perekaman Otomatis -->
+    <div id="recBadge" class="rec-badge">
+      <span class="rec-dot"></span>
+      <span>REC 15s</span>
+    </div>
+
+    <!-- Layar Mulai -->
+    <div id="startOverlay" class="overlay-start">
+      <div class="badge-preview">1080×1920 • 9:16 Motion</div>
+      <h2>Beasiswa Marathon Qur'an 14 Hari</h2>
+      <p>Klik tombol di bawah untuk memutar animasi beserta SFX &amp; musik latar sekaligus merekam otomatis menjadi file video.</p>
+      <button id="btnStart" class="btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Putar &amp; Rekam Otomatis
+      </button>
+    </div>
+  </div>
+
+  <!-- Tombol Kontrol & Download Video -->
+  <div class="controls-bar">
+    <button id="btnReplay" class="btn-secondary" style="display:none;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Ulangi Animasi
+    </button>
+
+    <a id="btnDownload" class="btn-primary" download="Beasiswa-Marathon-Quran-Qaraa.webm">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download Video
+    </a>
+
+    <span id="statusText" class="status-text"></span>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('videoCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1080;
+    const H = 1920;
+    const TOTAL_DURATION = 15.0; // 15 detik
+
+    const startOverlay = document.getElementById('startOverlay');
+    const btnStart = document.getElementById('btnStart');
+    const btnReplay = document.getElementById('btnReplay');
+    const btnDownload = document.getElementById('btnDownload');
+    const recBadge = document.getElementById('recBadge');
+    const statusText = document.getElementById('statusText');
+
+    // ==========================================
+    // 1. WEB AUDIO SYNTHESIZER (SFX + MUSIK LATAR)
+    // ==========================================
+    let audioCtx = null;
+    let audioDest = null;
+    let isAudioPlaying = false;
+    let scheduledTimers = [];
+
+    function initAudioEngine() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        audioDest = audioCtx.createMediaStreamDestination();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function stopAllAudio() {
+      scheduledTimers.forEach(id => clearTimeout(id));
+      scheduledTimers = [];
+      isAudioPlaying = false;
+    }
+
+    // Efek Suara "Ding!" Notifikasi (Detik 0.05)
+    function playNotificationDing(timeOffset = 0.05) {
+      const now = audioCtx.currentTime + timeOffset;
+      const freqs = [1046.5, 1318.5, 1567.98]; // C6 - E6 - G6 Chime
+
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + idx * 0.045);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.22 / (idx + 1), now + idx * 0.045 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.95);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.connect(audioDest);
+
+        osc.start(now + idx * 0.045);
+        osc.stop(now + idx * 0.045 + 1.0);
+      });
+    }
+
+    // Efek Pop Lembut saat item benefit muncul (Scene 2)
+    function playSoftPop(delaySec, pitch = 520) {
+      const t = audioCtx.currentTime + delaySec;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, t + 0.09);
+
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.14, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      gain.connect(audioDest);
+
+      osc.start(t);
+      osc.stop(t + 0.18);
+    }
+
+    // Efek Whoosh / Impact saat Rp75.000 dicoret & Zoom In (Scene 3)
+    function playImpactChime(delaySec) {
+      const t = audioCtx.currentTime + delaySec;
+      const notes = [587.33, 880, 1174.66]; // D5 - A5 - D6
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t + i * 0.03);
+        gain.gain.setValueAtTime(0.001, t + i * 0.03);
+        gain.gain.linearRampToValueAtTime(0.18, t + i * 0.03 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.03 + 0.8);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.connect(audioDest);
+
+        osc.start(t + i * 0.03);
+        osc.stop(t + i * 0.03 + 0.85);
+      });
+    }
+
+    // Musik Latar Upbeat Islami / Akustik Lembut (15 detik penuh)
+    function scheduleBackgroundMusic() {
+      const startTime = audioCtx.currentTime;
+      // Tangga nada Hijaz / Akustik hangat (D - Eb - F# - G - A - Bb - C - D)
+      const scale = [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 523.25, 587.33];
+      const pattern = [0, 2, 3, 4, 3, 2, 0, 4, 5, 4, 3, 2, 3, 4, 7, 4];
+      const beatDuration = 0.46875; // ~128 BPM (32 ketukan = 15.0 detik)
+
+      for (let step = 0; step < 32; step++) {
+        const t = startTime + step * beatDuration;
+        const noteFreq = scale[pattern[step % pattern.length]];
+
+        // Petikan Akustik / Oud-like pluck
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(noteFreq, t);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, t);
+        filter.frequency.exponentialRampToValueAtTime(380, t + 0.38);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.085, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.connect(audioDest);
+
+        osc.start(t);
+        osc.stop(t + 0.45);
+
+        // Ketukan perkusi ringan (Marawis/Daf lembut) tiap 2 ketukan
+        if (step % 2 === 0) {
+          const percOsc = audioCtx.createOscillator();
+          const percGain = audioCtx.createGain();
+          percOsc.type = 'sine';
+          percOsc.frequency.setValueAtTime(135, t);
+          percOsc.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+
+          percGain.gain.setValueAtTime(0.001, t);
+          percGain.gain.linearRampToValueAtTime(0.11, t + 0.01);
+          percGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+
+          percOsc.connect(percGain);
+          percGain.connect(audioCtx.destination);
+          percGain.connect(audioDest);
+
+          percOsc.start(t);
+          percOsc.stop(t + 0.18);
+        }
+      }
+
+      // SFX spesifik sesuai timeline scene
+      playNotificationDing(0.08);
+      // Scene 2 pops (detik 3.4, 4.1, 4.8, 5.5)
+      playSoftPop(3.4, 480);
+      playSoftPop(4.1, 540);
+      playSoftPop(4.8, 600);
+      playSoftPop(5.5, 680);
+      // Scene 3 impact (detik 8.3)
+      playImpactChime(8.3);
+    }
+
+    // ==========================================
+    // 2. EASING & HELPER GAMBAR CANVAS
+    // ==========================================
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const norm = (t, start, end) => clamp((t - start) / (end - start), 0, 1);
+
+    function easeOutBack(x) {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+
+    function easeOutCubic(x) {
+      return 1 - Math.pow(1 - x, 3);
+    }
+
+    function easeInOutQuad(x) {
+      return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Ikon Centang Hijau/Emas Vektor
+    function drawCheckIcon(ctx, cx, cy, radius, progress) {
+      if (progress <= 0) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(progress, progress);
+
+      // Lingkaran Emas
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+
+      // Tanda Centang Ungu Tua
+      ctx.strokeStyle = '#240b44';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.42, 0);
+      ctx.lineTo(-radius * 0.1, radius * 0.34);
+      ctx.lineTo(radius * 0.45, -radius * 0.32);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Ikon Kado (Gift) Vektor
+    function drawGiftIcon(ctx, cx, cy, size, scale) {
+      if (scale <= 0) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      const half = size / 2;
+      // Kotak Bawah
+      roundRect(ctx, -half * 0.85, -half * 0.2, size * 0.85, size * 0.7, 14);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+
+      // Tutup Atas
+      roundRect(ctx, -half, -half * 0.55, size, size * 0.32, 12);
+      ctx.fillStyle = '#fef08a';
+      ctx.fill();
+
+      // Pita Vertikal Ungu/Merah
+      ctx.fillStyle = '#7e22ce';
+      ctx.fillRect(-12, -half * 0.55, 24, size * 1.05);
+
+      // Pita Simpul Atas
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.arc(-22, -half * 0.72, 20, 0, Math.PI * 2);
+      ctx.arc(22, -half * 0.72, 20, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 3. BACKGROUND KHAS QARA'A (UNGU TUA + ORNAMEN GEOMETRIS ISLAMI)
+    // ==========================================
+    function drawBackground(t) {
+      // Gradasi Ungu Tua khas Qara'a
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#1c0736');
+      grad.addColorStop(0.5, '#2e0e57');
+      grad.addColorStop(1, '#190630');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Cahaya Glow Radial di Tengah
+      const pulse = 1 + Math.sin(t * 2.2) * 0.06;
+      const glow = ctx.createRadialGradient(W / 2, H * 0.48, 40, W / 2, H * 0.48, 680 * pulse);
+      glow.addColorStop(0, 'rgba(139, 92, 246, 0.28)');
+      glow.addColorStop(0.6, 'rgba(88, 28, 135, 0.12)');
+      glow.addColorStop(1, 'rgba(25, 6, 48, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ornamen Bintang Segi Delapan (Rub el Hizb) berputar perlahan di sudut
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.07)';
+      ctx.lineWidth = 3;
+
+      const drawIslamicStar = (x, y, r, rot) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        for (let i = 0; i < 2; i++) {
+          ctx.rotate((Math.PI / 4) * i);
+          ctx.strokeRect(-r, -r, r * 2, r * 2);
+        }
+        ctx.restore();
+      };
+
+      drawIslamicStar(140, 220, 170, t * 0.08);
+      drawIslamicStar(W - 120, H - 240, 210, -t * 0.06);
+      ctx.restore();
+
+      // Partikel Cahaya Emas Mengambang
+      for (let i = 0; i < 16; i++) {
+        const px = ((i * 197) % W);
+        const py = (H - ((t * (45 + (i % 5) * 14) + i * 130) % H));
+        const r = 3 + (i % 4) * 1.5;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(250, 204, 21, 0.25)' : 'rgba(255, 255, 255, 0.15)';
+        ctx.fill();
+      }
+
+      // Header Minimalis Brand Watermark di Atas
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText("QARA'A • MARATHON QUR'AN", W / 2, 115);
+
+      // Garis tipis emas bawah header
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+      roundRect(ctx, W / 2 - 70, 138, 140, 5, 3);
+      ctx.fill();
+      ctx.restore();
+
+      // Progress Bar Durasi di bagian paling atas
+      const progressW = (t / TOTAL_DURATION) * W;
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(0, 0, W, 10);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(0, 0, progressW, 10);
+    }
+
+    // ==========================================
+    // 4. SCENE 1 (Detik 0 - 3): HOOK BESAR & MENCOLOK
+    // ==========================================
+    function drawScene1(t) {
+      if (t < 0 || t > 3.15) return;
+
+      // Transisi keluar mulus di akhir detik 2.75 - 3.05
+      const outAlpha = t > 2.75 ? 1 - norm(t, 2.75, 3.05) : 1;
+      ctx.save();
+      ctx.globalAlpha = outAlpha;
+
+      // Pop-up Scale Utama
+      const p1 = easeOutBack(norm(t, 0.05, 0.55));
+      const p2 = easeOutBack(norm(t, 0.25, 0.75));
+      const p3 = easeOutBack(norm(t, 0.50, 0.95));
+      const p4 = easeOutCubic(norm(t, 0.85, 1.3));
+
+      // Ikon Kado di Atas
+      const giftBounce = Math.sin(t * 7) * 8;
+      drawGiftIcon(ctx, W / 2, 460 + giftBounce, 130, p1);
+
+      // Teks: BEASISWA MARATHON QUR'AN 14 HARI
+      ctx.save();
+      ctx.translate(W / 2, 680);
+      ctx.scale(p1, p1);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 72px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('BEASISWA', 0, 0);
+      ctx.fillText("MARATHON QUR'AN", 0, 92);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('14 HARI', 0, 184);
+      ctx.restore();
+
+      // Badge Kuning Emas: GRATIS 100%!
+      ctx.save();
+      ctx.translate(W / 2, 1020);
+      const pulse = 1 + Math.sin(t * 8) * 0.035;
+      ctx.scale(p2 * pulse, p2 * pulse);
+
+      // Shadow glow
+      ctx.shadowColor = 'rgba(250, 204, 21, 0.45)';
+      ctx.shadowBlur = 40;
+      roundRect(ctx, -370, -78, 740, 156, 36);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#1e0836';
+      ctx.font = '800 84px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('GRATIS 100%!', 0, 28);
+      ctx.restore();
+
+      // Subteks: (khusus 1 orang tercepat)
+      ctx.save();
+      ctx.translate(W / 2, 1210 + (1 - p4) * 30);
+      ctx.globalAlpha = outAlpha * p4;
+
+      roundRect(ctx, -330, -44, 660, 88, 44);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '700 42px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('(khusus 1 orang tercepat)', 0, 14);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 5. SCENE 2 (Detik 3 - 7): BENEFIT YANG DIDAPAT
+    // ==========================================
+    function drawScene2(t) {
+      if (t < 2.9 || t > 7.15) return;
+
+      const inAlpha = norm(t, 2.9, 3.2);
+      const outAlpha = t > 6.75 ? 1 - norm(t, 6.75, 7.05) : 1;
+
+      ctx.save();
+      ctx.globalAlpha = inAlpha * outAlpha;
+
+      // Judul Scene 2
+      const titlePop = easeOutCubic(norm(t, 2.95, 3.4));
+      ctx.save();
+      ctx.translate(W / 2, 340 + (1 - titlePop) * -30);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 54px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Yang kamu dapat', 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 46px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('selama 14 hari:', 0, 68);
+      ctx.restore();
+
+      // 4 Kartu Benefit muncul berurutan mengikuti ketukan musik
+      const benefits = [
+        { text: 'Akses Qara’a PRO 2 Bulan', delay: 3.4 },
+        { text: 'Koreksi bacaan otomatis AI', delay: 4.1 },
+        { text: 'Feedback langsung dari Ustaz', delay: 4.8 },
+        { text: 'Peluang hadiah total Rp2 Juta', delay: 5.5, highlight: true }
+      ];
+
+      benefits.forEach((item, index) => {
+        const p = easeOutBack(norm(t, item.delay, item.delay + 0.45));
+        if (p <= 0) return;
+
+        const cardY = 530 + index * 225;
+        const cardW = 900;
+        const cardH = 175;
+        const slideX = (1 - p) * 90;
+
+        ctx.save();
+        ctx.translate(W / 2 + slideX, cardY);
+        ctx.globalAlpha = inAlpha * outAlpha * clamp(p, 0, 1);
+
+        // Background Card
+        roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 32);
+        if (item.highlight) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // Ikon Centang Vektor
+        drawCheckIcon(ctx, -cardW / 2 + 85, 0, 38, clamp(p, 0, 1.1));
+
+        // Teks Benefit
+        ctx.textAlign = 'left';
+        ctx.fillStyle = item.highlight ? '#facc15' : '#ffffff';
+        ctx.font = item.highlight
+          ? '800 44px "Plus Jakarta Sans", sans-serif'
+          : '700 43px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(item.text, -cardW / 2 + 155, 15);
+
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 6. SCENE 3 (Detik 7 - 11): PENAWARAN TRAKTIR TIKET
+    // ==========================================
+    function drawScene3(t) {
+      if (t < 6.9 || t > 11.15) return;
+
+      const inAlpha = norm(t, 6.9, 7.2);
+      const outAlpha = t > 10.75 ? 1 - norm(t, 10.75, 11.05) : 1;
+
+      ctx.save();
+      ctx.globalAlpha = inAlpha * outAlpha;
+
+      // Teks Pengantar: "Tiket masuk senilai"
+      const introP = easeOutCubic(norm(t, 7.0, 7.4));
+      ctx.save();
+      ctx.translate(W / 2, 430 + (1 - introP) * -25);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e9d5ff';
+      ctx.font = '700 52px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Tiket masuk senilai', 0, 0);
+      ctx.restore();
+
+      // Harga Rp75.000 + Efek Coret Merah/Emas
+      const priceP = easeOutBack(norm(t, 7.25, 7.7));
+      const strikeP = easeOutCubic(norm(t, 7.85, 8.25));
+      const shrinkAfterStrike = strikeP > 0 ? lerp(1, 0.85, strikeP) : 1;
+
+      ctx.save();
+      ctx.translate(W / 2, 575);
+      ctx.scale(priceP * shrinkAfterStrike, priceP * shrinkAfterStrike);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = strikeP > 0.5 ? 'rgba(255, 255, 255, 0.55)' : '#ffffff';
+      ctx.font = '800 96px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Rp75.000', 0, 30);
+
+      // Garis Coret Menyilang Dinamis
+      if (strikeP > 0) {
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const startX = -270;
+        const endX = lerp(-270, 270, strikeP);
+        const startY = 22;
+        const endY = lerp(22, -26, strikeP);
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Zoom In Besar: AKU YANG BAYARIN FULL! ✨
+      const zoomP = easeOutBack(norm(t, 8.3, 8.85));
+      if (zoomP > 0) {
+        const heartbeat = t > 8.85 ? 1 + Math.sin((t - 8.85) * 7) * 0.03 : 1;
+        ctx.save();
+        ctx.translate(W / 2, 920);
+        ctx.scale(zoomP * heartbeat, zoomP * heartbeat);
+
+        // Card Highlight Emas
+        ctx.shadowColor = 'rgba(250, 204, 21, 0.45)';
+        ctx.shadowBlur = 45;
+        roundRect(ctx, -450, -180, 900, 360, 44);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1e0836';
+        ctx.font = '800 84px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('AKU YANG', 0, -25);
+        ctx.fillText('BAYARIN FULL! ✨', 0, 85);
+        ctx.restore();
+      }
+
+      // Deadline: (Pendaftaran ditutup 30 Nov)
+      const deadlineP = easeOutCubic(norm(t, 9.1, 9.55));
+      ctx.save();
+      ctx.translate(W / 2, 1260 + (1 - deadlineP) * 30);
+      ctx.globalAlpha = inAlpha * outAlpha * deadlineP;
+
+      roundRect(ctx, -370, -48, 740, 96, 48);
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fecaca';
+      ctx.font = '700 40px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('⏳ Pendaftaran ditutup 30 Nov', 0, 14);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 7. SCENE 4 (Detik 11 - 15): CALL TO ACTION (CTA)
+    // ==========================================
+    function drawScene4(t) {
+      if (t < 10.9) return;
+
+      const inAlpha = norm(t, 10.9, 11.25);
+      ctx.save();
+      ctx.globalAlpha = inAlpha;
+
+      // Pertanyaan Hook CTA
+      const qPop = easeOutBack(norm(t, 11.0, 11.45));
+      ctx.save();
+      ctx.translate(W / 2, 390);
+      ctx.scale(qPop, qPop);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 62px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Mau klaim slot gratisnya?', 0, 0);
+      ctx.restore();
+
+      // Instruksi 1: Balas SW ini ketik: "SIAP MARATHON"
+      const card1P = easeOutCubic(norm(t, 11.35, 11.8));
+      ctx.save();
+      ctx.translate(W / 2, 650 + (1 - card1P) * 40);
+      ctx.globalAlpha = inAlpha * card1P;
+
+      roundRect(ctx, -440, -145, 880, 290, 36);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 44px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Balas SW ini ketik:', 0, -48);
+
+      // Pill Kode "SIAP MARATHON"
+      roundRect(ctx, -330, 0, 660, 105, 26);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+
+      ctx.fillStyle = '#1e0836';
+      ctx.font = '800 52px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('"SIAP MARATHON"', 0, 69);
+      ctx.restore();
+
+      // Instruksi 2: atau klik link Saluran WA di keterangan
+      const card2P = easeOutCubic(norm(t, 11.8, 12.25));
+      ctx.save();
+      ctx.translate(W / 2, 1030 + (1 - card2P) * 40);
+      ctx.globalAlpha = inAlpha * card2P;
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e9d5ff';
+      ctx.font = '700 44px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('atau klik link', 0, -30);
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '800 50px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Saluran WA di keterangan', 0, 42);
+      ctx.restore();
+
+      // Animasi Panah Memantul ke Bawah Layar (Tempat kolom balas SW / tautan)
+      const arrowP = easeOutCubic(norm(t, 12.1, 12.5));
+      if (arrowP > 0) {
+        const bounceY = Math.sin((t - 12.1) * 9) * 26;
+        ctx.save();
+        ctx.translate(W / 2, 1340 + bounceY);
+        ctx.globalAlpha = inAlpha * arrowP;
+
+        // Lingkaran Glow Kuning Emas di belakang panah
+        ctx.beginPath();
+        ctx.arc(0, 0, 95, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.2)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 72, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+
+        // Panah Vektor Besar Menunjuk ke Bawah
+        ctx.strokeStyle = '#1e0836';
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, -32);
+        ctx.lineTo(0, 32);
+        ctx.moveTo(-28, 6);
+        ctx.lineTo(0, 34);
+        ctx.lineTo(28, 6);
+        ctx.stroke();
+
+        // Teks Petunjuk Bawah Layar
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 34px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Balas / Klik Tautan di Bawah', 0, 145);
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 8. RENDER LOOP & AUTO-RECORD (MEDIARECORDER API)
+    // ==========================================
+    let animFrameId = null;
+    let startTime = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    function renderFrame(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const elapsed = (timestamp - startTime) / 1000;
+      const t = Math.min(elapsed, TOTAL_DURATION);
+
+      ctx.clearRect(0, 0, W, H);
+      drawBackground(t);
+      drawScene1(t);
+      drawScene2(t);
+      drawScene3(t);
+      drawScene4(t);
+
+      if (elapsed < TOTAL_DURATION) {
+        animFrameId = requestAnimationFrame(renderFrame);
+      } else {
+        finishAnimationAndRecording();
+      }
+    }
+
+    function startAutoRecording() {
+      recordedChunks = [];
+      btnDownload.classList.remove('visible');
+      statusText.textContent = 'Merekam animasi 15 detik...';
+      recBadge.classList.add('active');
+
+      // Gabungkan video stream dari Canvas (60 FPS) + audio stream dari Web Audio API
+      const canvasStream = canvas.captureStream(60);
+      const tracks = [...canvasStream.getVideoTracks()];
+      if (audioDest && audioDest.stream.getAudioTracks().length > 0) {
+        tracks.push(...audioDest.stream.getAudioTracks());
+      }
+      const combinedStream = new MediaStream(tracks);
+
+      // Pilih codec video terbaik yang didukung browser
+      const mimeTypes = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm',
+        'video/mp4'
+      ];
+      const selectedMime = mimeTypes.find(type => MediaRecorder.isTypeSupported(type)) || '';
+
+      try {
+        mediaRecorder = selectedMime
+          ? new MediaRecorder(combinedStream, { mimeType: selectedMime, videoBitsPerSecond: 8000000 })
+          : new MediaRecorder(combinedStream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            recordedChunks.push(e.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          const isMp4 = selectedMime.includes('mp4');
+          const blob = new Blob(recordedChunks, { type: selectedMime || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+
+          btnDownload.href = url;
+          btnDownload.download = isMp4
+            ? 'Beasiswa-Marathon-Quran-Qaraa.mp4'
+            : 'Beasiswa-Marathon-Quran-Qaraa.webm';
+          btnDownload.classList.add('visible');
+          btnReplay.style.display = 'inline-flex';
+          recBadge.classList.remove('active');
+          statusText.textContent = 'Selesai! Siap diunduh.';
+        };
+
+        mediaRecorder.start(100);
+      } catch (err) {
+        console.warn('MediaRecorder tidak didukung penuh:', err);
+        statusText.textContent = 'Animasi selesai (browser membatasi auto-record).';
+      }
+    }
+
+    function finishAnimationAndRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      } else {
+        recBadge.classList.remove('active');
+        btnReplay.style.display = 'inline-flex';
+      }
+    }
+
+    function runFullExperience() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      stopAllAudio();
+      initAudioEngine();
+
+      startOverlay.classList.add('hidden');
+      btnReplay.style.display = 'none';
+      btnDownload.classList.remove('visible');
+
+      startTime = null;
+      scheduleBackgroundMusic();
+      startAutoRecording();
+      animFrameId = requestAnimationFrame(renderFrame);
+    }
+
+    // Gambar frame awal statis sebagai preview sebelum tombol Mulai diklik
+    drawBackground(0.6);
+    drawScene1(0.6);
+
+    btnStart.addEventListener('click', runFullExperience);
+    btnReplay.addEventListener('click', runFullExperience);
+  </script>
+</body>
+</html>
